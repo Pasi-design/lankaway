@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>LankaWay – Add Place (admin helper)</title>
+<link rel="stylesheet" href="css/style.css">
+<style>body{padding:0 0 60px}.w{max-width:900px;margin:0 auto;padding:20px 16px}.w h1{margin:0 0 4px}.nm{display:flex;gap:8px}.nm input{flex:1}
+button.go{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:15px}button.go.s{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+textarea,input[type=text],input[type=number]{width:100%;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:14px}
+textarea{min-height:90px}pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:12px;max-height:240px;overflow:auto}
+.st{margin:10px 0;color:var(--mu)}.rv2{color:var(--ac2);font-size:12px}.pv{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}.pv img{width:240px;max-width:100%;border-radius:12px;border:1px solid var(--bd)}
+.it{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}.it span{flex:1}.warn{background:rgba(245,158,11,.15);border-left:4px solid var(--ac2);padding:10px 14px;border-radius:8px;font-size:13px;margin:12px 0}</style></head><body>
+<div class="w"><h1>➕ Add a place</h1><p style="color:var(--mu);margin:0 0 14px">Admin helper. Type a place name and everything is filled in automatically. Review it, then add it.</p>
+<div class="warn">Run this page on your own computer (open it from the unzipped folder). Don't upload it to your public hosting.</div>
+<div class="panel"><div class="nm"><input type="text" id="name" placeholder="e.g. Ritigala, Pidurangala, Unawatuna…"><button class="go" id="go">Fetch details</button></div>
+<div class="st" id="st"></div><div id="alt" class="chips"></div>
+<div id="form" style="display:none;margin-top:14px">
+ <div class="pv"><img id="img" alt=""><div style="flex:1;min-width:220px"><label style="font-size:13px"><input type="checkbox" id="useimg" checked> Use this photo (Wikimedia, check its licence before publishing)</label><div class="rv2" id="imgnote"></div></div></div>
+ <div class="row"><div class="grp"><label>Name</label><input type="text" id="fn"></div><div class="grp"><label>Type</label><select id="ft"><option>Culture</option><option>Hills</option><option>Nature</option><option>Beach</option><option>Wildlife</option></select></div><div class="grp"><label>Emoji</label><input type="text" id="fe"></div></div>
+ <div class="row"><div class="grp"><label>Trip length (days)</label><input type="number" id="fd" min="1" max="10"><div class="rv2">guessed from distance</div></div><div class="grp"><label>Road condition</label><select id="fr"><option value="good">Good</option><option value="fair" selected>Fair</option><option value="rough">Rough</option></select><div class="rv2">⚠ review: not automatic</div></div><div class="grp"><label>Best months</label><input type="text" id="fb"><div class="rv2">⚠ review: guessed</div></div></div>
+ <div class="row"><div class="grp" style="flex-basis:100%"><label>Road note</label><input type="text" id="frn" value="Check local conditions before travelling"></div></div>
+ <div class="row"><div class="grp" style="flex-basis:100%"><label>Description</label><textarea id="fdesc"></textarea></div></div>
+ <div class="row"><div class="grp"><label>Highlights (one per line)</label><textarea id="fhl"></textarea></div><div class="grp"><label>Latitude / Longitude</label><input type="number" step="any" id="flat"><br><br><input type="number" step="any" id="flng"><input type="hidden" id="fc"></div></div>
+ <button class="go" id="add">＋ Add to my new places</button></div></div>
+<div class="panel" style="margin-top:16px"><h2 style="margin:0 0 6px">New places (<span id="cnt">0</span>)</h2><div id="list" class="st">Nothing added yet.</div>
+<div id="outw" style="display:none"><button class="go" id="dl">⬇ Download updated data/places.js</button> <button class="go s" id="cp">Copy code blocks</button>
+<p class="st">Replace <b>data/places.js</b> in your site folder with the downloaded file. Save each photo to the path shown. Then upload.</p><pre id="code"></pre></div></div></div>
+<script src="data/places.js"></script>
+<script>
+const $=id=>document.getElementById(id);let NEW=[],cur=null;
+const TY={Beach:["🏖️","#06b6d4"],Hills:["⛰️","#10b981"],Wildlife:["🐘","#ca8a04"],Nature:["🌿","#16a34a"],Culture:["🛕","#a855f7"]};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const hv=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+function guess(t){t=t.toLowerCase();for(const[k,r]of[["Wildlife",/national park|wildlife|safari|sanctuary|elephant|leopard/],["Beach",/\b(beach|bay|coast|lagoon|surf|snorkel|island)\b/],["Hills",/mountain|\bpeak\b|\bhills?\b|plateau|tea|highland|summit/],["Nature",/forest|rainforest|waterfall|reserve|\bfalls\b|\blake\b|garden|\bcave/],["Culture",/temple|fort|palace|museum|ancient|unesco|church|mosque|kovil|vihara|dagoba|stupa|\bcity\b/]])if(r.test(t))return k;return"Culture"}
+const st=m=>$("st").textContent=m;
+async function J(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json()}
+async function go(){const q=$("name").value.trim();if(!q)return;$("form").style.display="none";$("alt").innerHTML="";st("Searching OpenStreetMap…");
+ try{const r=await J("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=lk&extratags=1&accept-language=en&q="+encodeURIComponent(q));
+  if(!r.length){st("No match in Sri Lanka. Try another spelling.");return}
+  if(r.length>1){$("alt").innerHTML="<small>Not the right one? </small>"+r.map((x,i)=>`<button class="chip" data-i="${i}">${x.display_name.split(",").slice(0,3).join(",")}</button>`).join("");$("alt").onclick=e=>{const b=e.target.closest("[data-i]");if(b)pick(r[+b.dataset.i],q)}}
+  await pick(r[0],q)}catch(e){st("Search failed ("+e.message+"). Check your internet and try again.")}}
+async function pick(r,q){st("Getting description, photo and nearby highlights…");const lat=+r.lat,lng=+r.lon,nm=r.name||q;let w=null,hl=[];
+ try{let t=r.extratags&&r.extratags.wikipedia&&r.extratags.wikipedia.startsWith("en:")?r.extratags.wikipedia.slice(3):null;
+  if(!t){const s=await J("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch="+encodeURIComponent(nm+" Sri Lanka"));t=s.query.search[0]&&s.query.search[0].title}
+  if(t)w=await J("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t.replace(/ /g,"_")))}catch(e){}
+ try{const ov=`[out:json][timeout:15];(nwr["tourism"~"attraction|viewpoint|museum"]["name"](around:6000,${lat},${lng});nwr["natural"="waterfall"]["name"](around:6000,${lat},${lng}););out tags 25;`;
+  const o=await J("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(ov)});
+  hl=[...new Set(o.elements.map(e=>e.tags.name))].filter(n=>!n.toLowerCase().includes(nm.toLowerCase())&&!nm.toLowerCase().includes(n.toLowerCase())).slice(0,3)}catch(e){}
+ const ex=w&&w.extract?w.extract.replace(/\s*\([^)]*\)/g,""):"",ds=ex.split(/(?<=\.)\s+/).slice(0,2).join(" ").slice(0,300),all=(ex+" "+(w&&w.description||"")+" "+r.type+" "+r.category),ty=guess(all);
+ const dm=Math.min(hv([lat,lng],[6.927,79.861]),hv([lat,lng],[7.291,80.633]))*1.38,ph=w&&w.thumbnail?w.thumbnail.source.replace(/\/\d+px-/,"/1200px-"):"";
+ cur={photo:ph};$("fn").value=nm;$("ft").value=ty;$("fe").value=TY[ty][0];$("fd").value=dm<=110?1:dm<=230?2:3;$("fb").value=lng>81.2?"May–Sep":ty==="Hills"?"Jan–Mar":"Dec–Apr";
+ $("fdesc").value=ds||"Add a short description.";$("fhl").value=(hl.length?hl:["Add highlight 1","Add highlight 2","Add highlight 3"]).join("\n");
+ $("flat").value=lat.toFixed(4);$("flng").value=lng.toFixed(4);$("img").style.display=ph?"block":"none";$("img").src=ph;$("useimg").checked=!!ph;$("useimg").disabled=!ph;
+ $("imgnote").textContent=ph?"Will be saved as images/places/"+slug(nm)+".jpg":"No photo found on Wikipedia. You can add one later.";
+ $("form").style.display="block";st(w?"Done. Review the details below.":"Found the location, but no Wikipedia article. Write the description yourself.")}
+$("ft").onchange=()=>$("fe").value=TY[$("ft").value][0];
+$("add").onclick=()=>{const n=$("fn").value.trim(),lat=+$("flat").value,lng=+$("flng").value;if(!n||!lat||!lng)return alert("Name and coordinates are required.");
+ if([...P.map(p=>p.n),...NEW.map(x=>x.p.n)].some(x=>x.toLowerCase()===n.toLowerCase()))return alert("This place is already in the list.");
+ const ty=$("ft").value,img=$("useimg").checked&&cur.photo?"images/places/"+slug(n)+".jpg":"";
+ const p={n,e:$("fe").value||TY[ty][0],t:ty,days:+$("fd").value||1,rd:$("fr").value,rn:$("frn").value,best:$("fb").value,bg:TY[ty][1]};if(img)p.img=img;
+ NEW.push({p,d:[$("fdesc").value.trim(),$("fhl").value.split("\n").map(x=>x.trim()).filter(Boolean)],c:[+lat.toFixed(4),+lng.toFixed(4)],photo:img?cur.photo:"",file:slug(n)+".jpg"});
+ $("form").style.display="none";$("alt").innerHTML="";$("name").value="";st("Added. Type another place name, or download the file.");draw()};
+function build(){const f=a=>"[\n"+a.map(x=>JSON.stringify(x)).join(",\n")+"\n]";return"// Generated by add-place.html. Places, coordinates and descriptions share the same order.\nconst P="+f([...P,...NEW.map(x=>x.p)])+";\nconst PC="+f([...PC,...NEW.map(x=>x.c)])+";\nconst PD="+f([...PD,...NEW.map(x=>x.d)])+";\n"}
+function draw(){$("cnt").textContent=NEW.length;$("outw").style.display=NEW.length?"block":"none";
+ $("list").innerHTML=NEW.length?NEW.map((x,i)=>`<div class="it"><span>#${P.length+i} ${x.p.e} <b>${x.p.n}</b> · ${x.p.t} · ${x.p.days} day</span>${x.photo?`<button class="go s" data-ph="${i}">⬇ photo</button>`:""}<button class="go s" data-rm="${i}">✕</button></div>`).join(""):"Nothing added yet.";
+ $("code").textContent=NEW.map(x=>"P:  "+JSON.stringify(x.p)+",\nPC: "+JSON.stringify(x.c)+",\nPD: "+JSON.stringify(x.d)+",").join("\n\n")}
+$("list").onclick=async e=>{const r=e.target.closest("[data-rm]"),p=e.target.closest("[data-ph]");if(r){NEW.splice(+r.dataset.rm,1);draw()}
+ if(p){const x=NEW[+p.dataset.ph];try{const b=await (await fetch(x.photo)).blob();save(b,x.file)}catch(err){window.open(x.photo,"_blank");alert("Save the image that opened as images/places/"+x.file)}}};
+function save(b,n){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;a.click()}
+$("dl").onclick=()=>save(new Blob([build()],{type:"text/javascript"}),"places.js");
+$("cp").onclick=()=>navigator.clipboard.writeText($("code").textContent).then(()=>st("Copied."));
+$("go").onclick=go;$("name").onkeydown=e=>{if(e.key==="Enter")go()};
+</script></body></html>
