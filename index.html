@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LankaWay – Plan Your Sri Lanka Trip</title>
+<meta name="description" content="Find the best places in Sri Lanka by trip length and vehicle. See road conditions and estimated travel cost for bus, car and motorbike.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B4%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav><a href="#home" class="logo">Lanka<span>Way</span> 🌴</a>
+<button class="mb" id="mb" aria-label="Menu">☰</button><div class="links"><a class="l" data-n="home" href="#home">Home</a><a class="l" data-n="planner" href="#planner">Trip Builder</a><a class="l" data-n="blog" href="#blog">Blog</a><a class="l" data-n="about" href="#about">About</a><a class="cta" href="#finder">Find Places <i>→</i></a></div></nav>
+
+<section class="view" id="v-home">
+ <div class="hero"><div class="slides" id="slides"></div><div class="shade"></div><div class="pts" id="pts"></div>
+  <div class="hin"><h1>Discover <em class="gl">Sri Lanka</em><br>the smart way</h1>
+  <p>LankaWay helps you pick a destination by trip length and vehicle, then shows road conditions and a realistic travel cost before you leave.</p>
+  <div class="hbtn"><a class="btn" href="#finder">Start exploring</a><a class="btn o" href="#planner">Build a trip</a></div>
+  <div class="cap" id="cap"></div></div><div class="scroll">Scroll ↓</div></div>
+ <div class="stats"><div class="sec"><div class="g3"><div><b data-c="12">0</b><span>Top destinations</span></div><div><b data-c="3">0</b><span>Vehicle types</span></div><div><b data-c="3">0</b><span>Trip lengths</span></div><div><b data-c="100">0</b><span>% free to use</span></div></div></div></div>
+ <div class="sec"><h2>Why this matters</h2><p class="sub">Sri Lanka looks small on a map, but travel times and road quality vary a lot.</p>
+  <div class="g3"><div class="box"><div class="ic">🛣️</div><h3>Roads differ</h3><p>150 km on an expressway is not the same as 150 km of mountain hairpins. Knowing the road saves hours.</p></div>
+  <div class="box"><div class="ic">💰</div><h3>Costs surprise people</h3><p>Bus, car and motorbike costs are very different. Seeing them upfront helps you budget honestly.</p></div>
+  <div class="box"><div class="ic">⏱️</div><h3>Time is limited</h3><p>A one-day trip and a three-day trip need different places. We filter so you don't over-plan.</p></div></div></div>
+ <div class="band"><div class="sec"><h2>How it works</h2><p class="sub">Three quick steps from idea to plan.</p>
+  <div class="g3"><div class="step"><div class="num">1</div><h3>Choose your trip</h3><p style="color:var(--mu)">Pick 1, 2 or 3 days, or enter your own number of days, then a place type like hills, beach or culture.</p></div>
+  <div class="step"><div class="num">2</div><h3>Select your vehicle</h3><p style="color:var(--mu)">Bus, car or motorbike, and your starting city.</p></div>
+  <div class="step"><div class="num">3</div><h3>Compare and go</h3><p style="color:var(--mu)">See road condition, time and cost on each card, then open the map.</p></div></div>
+  <p style="text-align:center;margin-top:30px"><a class="cta" href="#finder" style="display:inline-block">Try the trip finder <i>→</i></a></p></div></div>
+<div class="teaser rv"><h2>Built by travellers, for travellers</h2><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. We started LankaWay to make trip planning in Sri Lanka simple and honest.</p><a class="btn" style="background:var(--ac);color:#fff;margin-top:10px" href="#about">About us</a></div>
+</section>
+
+<section class="view" id="v-finder">
+ <div class="fh"><h1>Trip Finder</h1><div>Pick trip length, vehicle &amp; starting city.</div></div>
+ <main class="fm"><div class="panel">
+  <div class="row"><div class="grp" style="flex-basis:100%"><label>🔎 Search places you want to visit</label><input id="q" list="pl" placeholder="e.g. Ella, beach, safari, waterfall…" autocomplete="off"><datalist id="pl"></datalist></div></div>
+  <div class="row"><div class="grp"><label>Trip length</label><div class="chips" id="dur"></div><div id="cdw" style="display:none;margin-top:8px;color:var(--mu)">Days available: <input type="number" id="cd" min="4" max="30" value="5" style="width:90px;display:inline-block"> <small>(shows trips that fit in your days)</small></div></div><div class="grp"><label>Vehicle</label><div class="chips" id="veh"></div></div></div>
+  <div class="row"><div class="grp"><label>Starting from</label><input id="org" list="tl" value="Colombo" placeholder="Type a town" autocomplete="off"><datalist id="tl"></datalist><div class="hint" id="hint"></div></div>
+  <div class="grp"><label>Category</label><select id="typ"><option value="">All types</option></select></div>
+  <div class="grp"><label>Sort by</label><select id="srt"><option value="cost">Lowest cost</option><option value="dist">Nearest</option><option value="name">Name</option></select></div>
+  <div class="grp"><label>Trip</label><div class="chips"><button class="chip on" id="rt">Round trip</button></div></div></div>
+  <details><summary>Fuel &amp; fare settings (LKR)</summary><div class="rates"><div>🚌 Bus fare per km<input type="number" id="r0" value="5" min="0"></div><div>⛽ Fuel price per litre<input type="number" id="fp" value="300" min="0"></div></div>
+  <div class="rates"><div>🚗 Car km per litre<input type="number" id="kc" value="12" min="1"></div><div>🚗 Car wear per km<input type="number" id="wc" value="8" min="0"></div><div>🏍️ Bike km per litre<input type="number" id="kb" value="40" min="1"></div><div>🏍️ Bike wear per km<input type="number" id="wb" value="3" min="0"></div></div>
+  <div id="rtl" style="margin-top:10px;font-weight:600;color:var(--tx)"></div><div style="font-size:12px">Cost per km = fuel price ÷ km per litre + wear (tyres, service).</div></details>
+ </div><div class="count" id="count"></div><div class="grid" id="grid"></div></main>
+</section>
+
+<section class="view" id="v-planner">
+ <div class="fh"><h1>Trip Builder</h1><div>Pick several places and get one combined cost.</div></div>
+ <main class="fm"><div class="panel">
+  <div class="row"><div class="grp"><label>Starting from</label><input id="po" list="tl" value="Colombo" placeholder="Type a town" autocomplete="off"></div>
+  <div class="grp"><label>Vehicle</label><select id="pv"><option value="0">🚌 Bus</option><option value="1" selected>🚗 Car</option><option value="2">🏍️ Motorbike</option></select></div>
+  <div class="grp"><label>People</label><input type="number" id="pp" value="2" min="1" max="50"></div>
+  <div class="grp"><label>Trip type</label><select id="pr"><option value="1">Round trip (return to start)</option><option value="0">One way</option></select></div></div>
+  <div class="row"><div class="grp" style="flex-basis:100%"><label>Add a place</label><select id="pa"></select></div></div>
+  <div style="font-size:12px;color:var(--mu)">Fuel price and fare settings are in the Trip Finder (Fuel &amp; fare settings).</div></div>
+ <div id="pout"></div></main></section>
+
+<section class="view" id="v-blog">
+ <div class="fh"><h1>Travel Blog</h1><div>Guides and tips for exploring Sri Lanka.</div></div>
+ <main class="fm"><div class="grid" id="bgrid"></div></main>
+</section>
+<section class="view" id="v-post"><div class="ph" id="ph"></div><article class="post" id="pb"></article></section>
+
+<section class="view" id="v-about"><div class="fh"><h1>About Us</h1><div>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</div></div>
+ <div class="sec" style="padding-top:30px"><h2>Our story</h2><p class="sub">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+ <div class="ab"><div class="box"><div class="ic">🎯</div><h3>Our mission</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.</p></div><div class="box"><div class="ic">👁️</div><h3>Our vision</h3><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.</p></div><div class="box"><div class="ic">🤝</div><h3>Our values</h3><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.</p></div></div>
+ <h2 style="margin-top:50px">Meet the team</h2><p class="sub">Placeholder profiles, replace with real people.</p>
+ <div class="ab"><div class="box" style="text-align:center"><div class="av">👩‍💻</div><b>Team Member</b><p>Founder</p></div><div class="box" style="text-align:center"><div class="av">🧑‍🎨</div><b>Team Member</b><p>Designer</p></div><div class="box" style="text-align:center"><div class="av">🧭</div><b>Team Member</b><p>Travel Editor</p></div></div>
+ <p style="text-align:center;margin-top:30px"><a class="cta" href="#finder" style="display:inline-block">Plan a trip <i>→</i></a></p></div></section>
+
+<footer><div class="in"><div><div class="logo" style="color:#fff">Lanka<span>Way</span> 🌴</div><p style="max-width:300px;opacity:.8">Free trip planning for Sri Lanka, with road info and honest travel costs.</p></div>
+<div><b>Explore</b><a href="#home">Home</a><a href="#finder">Trip Finder</a><a href="#planner">Trip Builder</a><a href="#blog">Blog</a><a href="#about">About us</a></div>
+<div><b>Coming soon</b><a href="#finder">Nearby hotels</a><a href="#finder">Live road reports</a></div></div>
+<small>© 2026 LankaWay. Costs and road notes are estimates; check live conditions before travelling.</small></footer>
+
+<a id="tb" class="tb2" href="#planner" style="display:none">🧳 My trip (<b id="tn">0</b>)</a>
+<script src="data/places.js"></script>
+<script src="data/towns.js"></script>
+<script src="data/blog.js"></script>
+<script src="js/app.js"></script>
+</body></html>
