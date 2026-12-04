@@ -36,7 +36,7 @@ function placePage(i){const p=P[i],o=town("org")||TM.colombo,m=S.rt?2:1,r=RC[p.r
  const rows=V.map((v,vi)=>`<tr><td>${v[0]} ${v[1]}</td><td>${k} km</td><td>${(k/v[2]).toFixed(1)} h</td><td><b>${fmt(k*m*rt(vi))}</b></td></tr>`).join("");
  const oth=TW.map(t=>[t[0],km(t,i)]).sort((a,b)=>a[1]-b[1]).map(x=>`<tr><td>${x[0]}</td><td>${x[1]} km</td><td>${(x[1]/V[S.veh][2]).toFixed(1)} h</td><td><b>${fmt(x[1]*m*rt(S.veh))}</b></td></tr>`).join("");
  $("pb").innerHTML=`<div class="tags"><span class="tag">${p.t}</span><span class="tag">${p.days} day trip</span><span class="tag">Best: ${p.best}</span></div>
- <p>${PD[i][0]}</p><h2>Highlights</h2><ul class="hl">${PD[i][1].map(h=>`<li>${h}</li>`).join("")}</ul>
+ <p>${PD[i][0]}</p>${PD[i][1].length?`<h2>Highlights</h2><ul class="hl">${PD[i][1].map(h=>`<li>${h}</li>`).join("")}</ul>`:""}${p.img?`<p class="cmp">Photo: Wikipedia / Wikimedia Commons</p>`:""}
  <h2>Road condition</h2><p><span class="dot" style="background:${r[0]}"></span><b>${r[1]}</b>. ${p.rn}.</p>
  <h2>Cost from ${o[0]} (${S.rt?"round trip":"one way"})</h2><div class="sc"><table class="tb"><tr><th>Vehicle</th><th>Distance</th><th>Time</th><th>Cost</th></tr>${rows}</table></div>
  <h2>Nearby hotels</h2><div id="hot"></div>
@@ -91,36 +91,26 @@ $("pa").onchange=()=>{if($("pa").value!=="")tg(+$("pa").value);refresh()};
 $("po").onfocus=function(){this.dataset.v=this.value;this.value=""};$("po").onblur=function(){if(!this.value.trim())this.value=this.dataset.v||"Colombo";refresh()};
 updBar();
 
-/* ---------- Nearby hotels (OpenStreetMap / Overpass, free) ---------- */
+/* ---------- Nearby hotels: saved data (fetch-hotels.html) + always-working search links ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const HT={hotel:"Hotel",resort:"Resort",guest_house:"Guesthouse",hostel:"Hostel",motel:"Motel",apartment:"Apartment",chalet:"Chalet"};
 const HG={all:null,hotel:["hotel","resort"],guest_house:["guest_house"],hostel:["hostel"]};
-const HC={},HS={t:"all",r:10,n:12};
-async function hotelLoad(i){
- if(HC[i]){hotelDraw(i);return}
- try{const c=JSON.parse(localStorage.getItem("lw_h"+i)||"null");if(c&&Date.now()-c.t<864e5){HC[i]=c.d;hotelDraw(i);return}}catch(e){}
- const q=`[out:json][timeout:20];nwr["tourism"~"hotel|guest_house|hostel|resort|motel|apartment|chalet"]["name"](around:10000,${PC[i][0]},${PC[i][1]});out center tags 150;`;
- if($("hot"))$("hot").innerHTML=(HOTELS[i]||[]).length?"":"";
- if($("hot"))$("hot").innerHTML+='<p class="cmp">🔎 Searching for nearby hotels…</p>';
- for(const u of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
-  try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
-   const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),signal:c.signal});clearTimeout(tm);if(!r.ok)continue;const j=await r.json();
-   HC[i]=j.elements.map(e=>({n:e.tags.name,t:e.tags.tourism,s:e.tags.stars||"",ph:e.tags.phone||e.tags["contact:phone"]||"",w:e.tags.website||e.tags["contact:website"]||"",la:e.lat!==undefined?e.lat:e.center&&e.center.lat,lo:e.lon!==undefined?e.lon:e.center&&e.center.lon})).filter(h=>h.la&&h.lo);
-   try{localStorage.setItem("lw_h"+i,JSON.stringify({t:Date.now(),d:HC[i]}))}catch(e){}
-   if(location.hash==="#place-"+i)hotelDraw(i);return}catch(e){}}
- if(location.hash==="#place-"+i&&$("hot"))$("hot").innerHTML='<p class="cmp">Could not load hotels right now (the free map server may be busy). <button class="pb2" data-hr="1">Try again</button></p>'}
+const HS={t:"all",r:10,n:12};
+/* To use affiliate links later, change these four lines */
+const AFF={maps:(c,q)=>`https://www.google.com/maps/search/hotels/@${c[0]},${c[1]},14z`,booking:q=>`https://www.booking.com/searchresults.html?ss=${q}`,agoda:q=>`https://www.agoda.com/search?textToSearch=${q}`,ta:q=>`https://www.tripadvisor.com/Search?q=${q}`};
+function hotelLoad(i){hotelDraw(i)}
 function hcard(h,pn){const q=encodeURIComponent(h.n+" "+pn+" Sri Lanka"),st=parseInt(h.s)||0;
  return`<div class="hc"><div><b>${esc(h.n)}</b> <span class="tag">${HT[h.t]||"Stay"}</span>${st?` <span class="tag">${"★".repeat(Math.min(5,st))}</span>`:""}<div class="cmp">${h.d.toFixed(1)} km from ${esc(pn)}${h.ph?" · "+esc(h.ph):""}</div></div>
- <span class="hb"><a class="pb2" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Map</a><a class="pb2" target="_blank" rel="noopener" href="https://www.booking.com/searchresults.html?ss=${q}">Booking.com</a>${/^https?:\/\//.test(h.w)?`<a class="pb2" target="_blank" rel="noopener" href="${esc(h.w)}">Website</a>`:""}</span></div>`}
-function hotelDraw(i){const el=$("hot");if(!el)return;const g=HG[HS.t],pn=P[i].n;
- const l=(HC[i]||[]).map(h=>({...h,d:hv(PC[i],[h.la,h.lo])})).filter(h=>h.d<=HS.r&&(!g||g.includes(h.t))).sort((a,b)=>a.d-b.d);
+ <span class="hb"><a class="pb2" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Map</a><a class="pb2" target="_blank" rel="noopener" href="${AFF.booking(q)}">Booking.com</a>${/^https?:\/\//.test(h.w)?`<a class="pb2" target="_blank" rel="noopener" href="${esc(h.w)}">Website</a>`:""}</span></div>`}
+function hotelDraw(i){const el=$("hot");if(!el)return;const g=HG[HS.t],pn=P[i].n,q=encodeURIComponent(pn+" Sri Lanka"),data=HAUTO[pn]||[];
+ const l=data.map(h=>({...h,d:hv(PC[i],[h.la,h.lo])})).filter(h=>h.d<=HS.r&&(!g||g.includes(h.t))).sort((a,b)=>a.d-b.d);
  const rec=(HOTELS[i]||[]).map(h=>`<div class="hc rec"><div><b>⭐ ${esc(h.n)}</b>${h.price?` <span class="tag">${esc(h.price)}</span>`:""}<div class="cmp">${esc(h.note||"Recommended")}</div></div>${h.url?`<a class="pb2" target="_blank" rel="noopener" href="${esc(h.url)}">View</a>`:""}</div>`).join("");
- el.innerHTML=rec+`<div class="chips" style="margin:10px 0">`+[["all","All"],["hotel","Hotels & resorts"],["guest_house","Guesthouses"],["hostel","Hostels"]].map(([k,v])=>`<button class="chip ${HS.t===k?"on":""}" data-ht="${k}">${v}</button>`).join("")+`<select id="hr" style="width:auto"><option value="2">within 2 km</option><option value="5">within 5 km</option><option value="10">within 10 km</option></select></div>`
- +(l.length?l.slice(0,HS.n).map(h=>hcard(h,pn)).join("")+(l.length>HS.n?`<button class="pb2" data-hm="1">Show more (${l.length-HS.n})</button>`:""):`<p class="cmp">No stays found within ${HS.r} km for this filter. Try a bigger distance or "All".</p>`)
- +`<p class="cmp">Hotel data from OpenStreetMap volunteers, so some places may be missing. Check prices and availability on Booking.com or Google Maps.</p>`;
- $("hr").value=String(HS.r)}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-ht],[data-hm],[data-hr]");if(!b)return;const m=/^#place-(\d+)$/.exec(location.hash);if(!m)return;const i=+m[1];
- if(b.dataset.ht){HS.t=b.dataset.ht;HS.n=12}else if(b.dataset.hm)HS.n+=12;hotelLoad(i)});
+ const quick=`<div class="hb" style="margin:4px 0 12px"><a class="pb2" target="_blank" rel="noopener" href="${AFF.maps(PC[i])}">📍 Hotels on Google Maps</a><a class="pb2" target="_blank" rel="noopener" href="${AFF.booking(q)}">Booking.com</a><a class="pb2" target="_blank" rel="noopener" href="${AFF.agoda(q)}">Agoda</a><a class="pb2" target="_blank" rel="noopener" href="${AFF.ta(q)}">Tripadvisor</a></div>`;
+ const ctl=data.length?`<div class="chips" style="margin:10px 0">`+[["all","All"],["hotel","Hotels & resorts"],["guest_house","Guesthouses"],["hostel","Hostels"]].map(([k,v])=>`<button class="chip ${HS.t===k?"on":""}" data-ht="${k}">${v}</button>`).join("")+`<select id="hr" style="width:auto"><option value="2">within 2 km</option><option value="5">within 5 km</option><option value="10">within 10 km</option></select></div>`:"";
+ const list=data.length?(l.length?l.slice(0,HS.n).map(h=>hcard(h,pn)).join("")+(l.length>HS.n?`<button class="pb2" data-hm="1">Show more (${l.length-HS.n})</button>`:""):`<p class="cmp">No stays found within ${HS.r} km for this filter. Try a bigger distance or "All".</p>`)+`<p class="cmp">Hotel list from OpenStreetMap volunteers, so some places may be missing. Check prices on the sites above.</p>`:(rec?"":`<p class="cmp">Use the buttons above to see hotels, prices and reviews near ${esc(pn)}.</p>`);
+ el.innerHTML=`<p class="cmp" style="margin:0 0 6px">Find stays near ${esc(pn)}:</p>`+quick+rec+ctl+list;const s=$("hr");if(s)s.value=String(HS.r)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ht],[data-hm]");if(!b)return;const m=/^#place-(\d+)$/.exec(location.hash);if(!m)return;
+ if(b.dataset.ht){HS.t=b.dataset.ht;HS.n=12}else HS.n+=12;hotelDraw(+m[1])});
 document.addEventListener("change",e=>{if(e.target.id!=="hr")return;HS.r=+e.target.value;HS.n=12;const m=/^#place-(\d+)$/.exec(location.hash);if(m)hotelDraw(+m[1])});
 
 /* start (kept last so every function and constant above exists) */

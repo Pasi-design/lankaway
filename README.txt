@@ -1,26 +1,24 @@
 LankaWay - static website
-UPLOAD: upload everything in this folder (keep the folders) to public_html / www / htdocs.
-No database or server code needed.
+
+UPLOAD: upload everything in this folder (keep the folders) to public_html / www / htdocs. No server or database needed.
+Do NOT upload update-site.html and places.txt (they are for you only).
+
+ADD OR UPDATE PLACES (easy way)
+ 1. Open places.txt in Notepad. Add one place name per line. Save.
+ 2. Open update-site.html (double-click, in the unzipped folder, internet needed).
+ 3. Click "Choose file", select places.txt, press Update. Wait until it says Finished.
+    It finds location, description, photo, nearby highlights and hotels by itself.
+ 4. Click "Download data/places.js" and replace the old data/places.js with it.
+ 5. Upload the site again.
+ Optional extras after | on a line, e.g.  Ritigala | days=2 | road=rough | best=Jan-Mar
+ Check road condition and best months of new places, they are guesses unless you set them.
 
 FILES
-index.html      page structure (home, finder, blog, about)
-css/style.css   all styling
-js/app.js       logic (filters, cost calculation, routing, hero slider)
-data/places.js  places, road info, descriptions, coordinates  <- add places here
-data/towns.js   starting towns with coordinates               <- add towns here
-data/blog.js    blog posts                                    <- add posts here
+index.html, css/style.css, js/app.js   the website
+data/places.js     places, coordinates, descriptions, saved hotels (made by update-site.html)
+data/towns.js      starting towns        data/blog.js   blog posts
+data/hotels.js     your own hand-picked hotels shown first (optional)
+images/            hero background pictures (add hero-1.jpg..hero-4.jpg for real photos)
+Photos of places are linked from Wikipedia/Wikimedia Commons (credit shown on the page).
 
-ADD A PLACE: add one object to P and matching entries (same position) to PD and PC in data/places.js.
-
-images/hero-1..4.svg  hero background pictures. To use real photos, add hero-1.jpg ... hero-4.jpg
-                      to the images folder (1920x1080 recommended). They load on top of the SVGs automatically.
-TRIP BUILDER: saved in the visitor's own browser (localStorage), no server needed.
-
-ADD PLACES AUTOMATICALLY: open add-place.html from this folder on YOUR computer (do not upload it to the public site).
-Type a place name -> it fetches coordinates (OpenStreetMap), description + photo (Wikipedia) and nearby highlights.
-Review, click Add, then download the updated data/places.js and replace the old one. Save photos to images/places/ .
-Always review: road condition, best months and trip length are guesses.
-
-HOTELS: place pages search OpenStreetMap (free, no key) for hotels within 10 km, cached in the visitor's browser for 24h.
-To show your own recommended hotels first (with price/link), fill data/hotels.js.
-For earning: replace the Booking.com link in js/app.js (search "booking.com/searchresults") with your affiliate link format once approved.
+AFFILIATE links: change the AFF lines near the end of js/app.js.
