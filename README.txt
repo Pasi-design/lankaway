@@ -1,14 +1,15 @@
 LankaWay - static website
 
 UPLOAD: upload everything in this folder (keep the folders) to public_html / www / htdocs. No server or database needed.
-Do NOT upload update-site.html and places.txt (they are for you only).
+Do NOT upload dashboard.html, update-site.html, places.txt, js/dash-core.js, js/dashboard.js or the backups folder (they are for you only).
 
 ADD OR UPDATE PLACES (easy way)
  1. Open places.txt in Notepad. Add one place name per line. Save.
  2. Open update-site.html (double-click, in the unzipped folder, internet needed).
  3. Click "Choose file", select places.txt, press Update. Wait until it says Finished.
     It finds location, description, photo, nearby highlights and hotels by itself.
- 4. Click "Download data/places.js" and replace the old data/places.js with it.
+ 4. Click "Download data/places.js" (if the browser warns "could harm your device", choose Keep: it is just your data.
+    Or use the "download as places.txt" link and rename the file to places.js) and replace the old data/places.js with it.
  5. Upload the site again.
  Optional extras after | on a line, e.g.  Ritigala | days=2 | road=rough | best=Jan-Mar
  Check road condition and best months of new places, they are guesses unless you set them.
@@ -22,3 +23,15 @@ images/            hero background pictures (add hero-1.jpg..hero-4.jpg for real
 Photos of places are linked from Wikipedia/Wikimedia Commons (credit shown on the page).
 
 AFFILIATE links: change the AFF lines near the end of js/app.js.
+
+DASHBOARD (edit places, upload your own images)
+ 1. Open dashboard.html in Chrome or Edge on your computer (double-click it in the unzipped folder).
+ 2. Press "Connect site folder" once and choose this folder. Saving then writes files straight into it.
+    (Without connecting, Save downloads places.js + images for you to copy into data/ and images/places/.)
+ 3. Pick a place, edit anything, upload a card image and a hero image (they are resized automatically; use the Focus slider to
+    choose which part of a tall photo is kept). A live preview shows how the card and the page will look.
+ 4. Badges: Fix = has an error and cannot be saved, Review = tick "I have checked this place" when you are happy.
+ 5. "Check everything" lists all problems. "Save all changes" keeps a dated backup of the old data in the backups folder (last 30).
+ Then upload the site.
+Places now have a permanent id (for example #place-ella), so editing or deleting a place never breaks other links.
+BLOG: posts are in data/blog.js in a block format (paragraph, heading, image, list, quote, tip). The blog editor is the next step.
