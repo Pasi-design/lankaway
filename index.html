@@ -8,7 +8,7 @@
 </head>
 <body>
 <nav><a href="#home" class="logo">Lanka<span>Way</span> 🌴</a>
-<button class="mb" id="mb" aria-label="Menu">☰</button><div class="links"><a class="l" data-n="home" href="#home">Home</a><a class="l" data-n="planner" href="#planner">Trip Builder</a><a class="l" data-n="blog" href="#blog">Blog</a><a class="l" data-n="about" href="#about">About</a><a class="cta" href="#finder">Find Places <i>→</i></a></div></nav>
+<button class="mb" id="mb" aria-label="Menu">☰</button><div class="links"><a class="l" data-n="home" href="#home">Home</a><a class="l" data-n="route" href="#route">Route Budget</a><a class="l" data-n="planner" href="#planner">Trip Builder</a><a class="l" data-n="blog" href="#blog">Blog</a><a class="l" data-n="about" href="#about">About</a><a class="cta" href="#finder">Find Places <i>→</i></a></div></nav>
 
 <section class="view" id="v-home">
  <div class="hero"><div class="slides" id="slides"></div><div class="shade"></div><div class="pts" id="pts"></div>
@@ -44,6 +44,19 @@
  </div><div class="count" id="count"></div><div class="grid" id="grid"></div></main>
 </section>
 
+<section class="view" id="v-route">
+ <div class="fh"><h1>Route Budget</h1><div>Pick two places, see the cost, then find the best stops on the way.</div></div>
+ <main class="fm"><div class="panel">
+  <div class="row"><div class="grp"><label>From</label><input id="ra" list="rl" value="Kandy" autocomplete="off" placeholder="Type a town"></div>
+  <div class="grp" style="flex:0 0 auto;align-self:flex-end"><button class="chip" id="rsw" aria-label="Swap">⇄</button></div>
+  <div class="grp"><label>To</label><input id="rb" list="rl" value="Nuwara Eliya" autocomplete="off" placeholder="Type a town or place"></div></div>
+  <div class="row"><div class="grp"><label>Vehicle for stops summary</label><select id="rv"><option value="0">🚌 Bus</option><option value="1" selected>🚗 Car</option><option value="2">🏍️ Motorbike</option></select></div>
+  <div class="grp"><label>People</label><input type="number" id="rp" value="2" min="1" max="50"></div>
+  <div class="grp"><label>Trip type</label><select id="rr"><option value="1">Round trip</option><option value="0">One way</option></select></div>
+  <div class="grp"><label>Real distance in km (optional)</label><input type="number" id="rk" min="1" placeholder="from Google Maps"></div></div>
+  <datalist id="rl"></datalist><div class="hint" id="rhint"></div></div>
+ <div id="rout"></div></main></section>
+
 <section class="view" id="v-planner">
  <div class="fh"><h1>Trip Builder</h1><div>Pick several places and get one combined cost.</div></div>
  <main class="fm"><div class="panel">
@@ -69,7 +82,7 @@
  <p style="text-align:center;margin-top:30px"><a class="cta" href="#finder" style="display:inline-block">Plan a trip <i>→</i></a></p></div></section>
 
 <footer><div class="in"><div><div class="logo" style="color:#fff">Lanka<span>Way</span> 🌴</div><p style="max-width:300px;opacity:.8">Free trip planning for Sri Lanka, with road info and honest travel costs.</p></div>
-<div><b>Explore</b><a href="#home">Home</a><a href="#finder">Trip Finder</a><a href="#planner">Trip Builder</a><a href="#blog">Blog</a><a href="#about">About us</a></div>
+<div><b>Explore</b><a href="#home">Home</a><a href="#finder">Trip Finder</a><a href="#route">Route Budget</a><a href="#planner">Trip Builder</a><a href="#blog">Blog</a><a href="#about">About us</a></div>
 <div><b>Coming soon</b><a href="#blog">Travel tips</a><a href="#finder">Live road reports</a></div></div>
 <small>© 2026 LankaWay. Costs and road notes are estimates; check live conditions before travelling.</small></footer>
 
@@ -78,5 +91,6 @@
 <script src="data/towns.js"></script>
 <script src="data/blog.js"></script>
 <script src="data/hotels.js"></script>
+<script src="data/routes.js"></script>
 <script src="js/app.js"></script>
 </body></html>

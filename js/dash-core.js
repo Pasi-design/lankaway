@@ -1,7 +1,7 @@
 /* Dashboard core: pure data logic (no page code) so it can be tested. */
 const DC=(()=>{
  const TY={Beach:["🏖️","#06b6d4"],Hills:["⛰️","#10b981"],Wildlife:["🐘","#ca8a04"],Nature:["🌿","#16a34a"],Culture:["🛕","#a855f7"]};
- const ROADS=["good","fair","rough"],RES=["home","finder","blog","about","planner"];
+ const ROADS=["good","fair","rough"],RES=["home","finder","blog","about","planner","route"];
  const DEFAULT_NOTE="Check local conditions before travelling",DEFAULT_DESC="Add a short description.";
  const slug=s=>String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
  function uid(P,name,self){let b=slug(name)||"place",id=b,k=2;while(P.some(p=>p!==self&&p.id===id)||RES.includes(id))id=b+"-"+k++;return id}

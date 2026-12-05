@@ -35,3 +35,13 @@ DASHBOARD (edit places, upload your own images)
  Then upload the site.
 Places now have a permanent id (for example #place-ella), so editing or deleting a place never breaks other links.
 BLOG: posts are in data/blog.js in a block format (paragraph, heading, image, list, quote, tip). The blog editor is the next step.
+
+ROUTE BUDGET (#route page): choose From and To (any town or place) to see the cost for bus, car and bike, then press
+"See best stops on the way" to list places near the road, with extra distance, extra cost and visit time. Tick stops to see the new total.
+Stops and usual road paths are in data/routes.js (STOPS and ROUTES). Add your own stops there. Locations are approximate.
+Pairs with no saved road path use a straight-line estimate; visitors can type the real distance from Google Maps to correct it.
+
+ROUTE CHOICES: for popular pairs the Route Budget page shows 2-3 routes side by side (distance, time, cost, road condition, scenery rating,
+why go, watch out, stops on the way) with a Recommended badge based on what matters to the visitor (balanced, fastest, cheapest,
+smoothest road, most beautiful). Scenic train options are shown as information cards. Edit or add routes in data/routes.js (ROUTES).
+"Check live map routes" asks a free OpenStreetMap routing server for extra alternatives (distance and time only).
