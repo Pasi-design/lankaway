@@ -32,5 +32,36 @@ const DC=(()=>{
  function parseData(text){return new Function(text+";return{P:P,PC:PC,PD:PD,HAUTO:typeof HAUTO!=='undefined'?HAUTO:{}}")()}
  function integrity(D){const m=[];if(D.P.length!==D.PC.length||D.P.length!==D.PD.length)m.push("Lists are out of step: "+D.P.length+" places, "+D.PC.length+" coordinates, "+D.PD.length+" descriptions");
   Object.keys(D.HAUTO||{}).forEach(k=>{if(!D.P.some(p=>p.n===k))m.push("Saved hotels for “"+k+"” belong to a place that no longer exists")});return m}
- const api={TY,ROADS,RES,DEFAULT_NOTE,DEFAULT_DESC,slug,uid,inSL,check,status,serialize,parseData,integrity};
+ /* ---- routes, stops and saved real routes ---- */
+ const ST_TYPES=["Nature","Culture","Falls","Tea","Beach","Wildlife","Viewpoint"];
+ const MULTS=[["Plains / main road",1],["Mixed roads",0.8],["Hill roads",0.7],["Slow hill roads",0.65],["Expressway",1.6]];
+ const okPt=p=>Array.isArray(p)&&p.length===2&&typeof p[0]==="number"&&typeof p[1]==="number"&&inSL(p[0],p[1]);
+ function checkStop(D,i){const s=D.STOPS[i],E=[],W=[];
+  if(!String(s.n||"").trim())E.push("Name is empty");else if(D.STOPS.some((q,j)=>j!==i&&String(q.n).trim().toLowerCase()===s.n.trim().toLowerCase()))E.push("Another stop has the same name");
+  if(!ST_TYPES.includes(s.t))E.push("Type must be one of: "+ST_TYPES.join(", "));
+  if(typeof s.la!=="number"||typeof s.lo!=="number"||!inSL(s.la,s.lo))E.push("Coordinates must be numbers inside Sri Lanka");
+  if(!Number.isInteger(s.m)||s.m<5||s.m>600)E.push("Visit minutes must be a whole number from 5 to 600");
+  if(!String(s.note||"").trim())W.push("No short tip written");return{E,W}}
+ function checkRoute(D,i,known){const r=D.ROUTES[i],E=[],W=[],k=x=>String(x).trim().toLowerCase();
+  if(!String(r.a||"").trim()||!String(r.b||"").trim())E.push("Both From and To are needed");
+  else{if(k(r.a)===k(r.b))E.push("From and To are the same place");if(D.ROUTES.some((q,j)=>j!==i&&((k(q.a)===k(r.a)&&k(q.b)===k(r.b))||(k(q.a)===k(r.b)&&k(q.b)===k(r.a)))))E.push("This pair already exists (in either direction)");
+   [r.a,r.b].forEach(x=>{if(known&&!known.has(k(x)))W.push("“"+x+"” is not a known town or place name, so visitors won't match this route")})}
+  if(!(r.opts||[]).length)E.push("Add at least one option");
+  const ids=new Set();(r.opts||[]).forEach((o,j)=>{const t="Option "+(j+1)+": ";
+   if(!String(o.name||"").trim())E.push(t+"name is empty");
+   if(!/^[a-z0-9-]+$/.test(o.id||""))E.push(t+"id must be lowercase letters, numbers and hyphens");else if(ids.has(o.id))E.push(t+"id is used twice");ids.add(o.id);
+   if(!Number.isInteger(o.scenic)||o.scenic<1||o.scenic>5)E.push(t+"scenery must be 1 to 5");
+   if(!String(o.good||"").trim())W.push(t+"“why go” is empty");
+   if(o.mode==="train"){if(!String(o.hrs||"").trim())E.push(t+"travel time text is empty")}
+   else{if(!(o.km>0&&o.km<=1500))E.push(t+"distance must be 1 to 1500 km");if(!(o.mult>=.3&&o.mult<=2))E.push(t+"speed factor must be 0.3 to 2");
+    if(!ROADS.includes(o.road))E.push(t+"road condition must be good, fair or rough");
+    if(o._viaBad)E.push(t+"road points: each line must be “lat,lng” inside Sri Lanka");else if(!(o.via||[]).length)W.push(t+"no road points, so stops are found along a straight line");else if(!o.via.every(okPt))E.push(t+"road points are invalid");
+    if(!String(o.watch||"").trim())W.push(t+"“watch out” is empty")}});return{E,W}}
+ function checkAuto(list){const E=[],W=[];list.forEach((o,j)=>{const t="Route "+(j+1)+": ";if(!String(o.n||"").trim())E.push(t+"name is empty");if(!Number.isInteger(o.s)||o.s<1||o.s>5)E.push(t+"scenery must be 1 to 5");if(o.rd&&!ROADS.includes(o.rd))E.push(t+"road condition is invalid");if(!o.rv)W.push(t+"not checked yet")});return{E,W}}
+ const cleanO=o=>{const x={};Object.keys(o).forEach(k=>{if(k[0]!=="_")x[k]=o[k]});return x};
+ function serializeRoutes(D){return"// Stops people can visit on the way, and the usual road path between popular towns.\n// Edited with the LankaWay dashboard (Routes tab). Locations are approximate.\n// STOPS: n=name, t=type, la/lo=location, m=minutes a visit usually takes, note=short tip\nconst STOPS=[\n"+D.STOPS.map(s=>JSON.stringify(cleanO(s))).join(",\n")+"\n];\n// ROUTES: route choices between two places. Each opt: name, km, mult (speed factor), road, scenic (1-5), via (points on the road), good (why go), watch.\n// mode:\"train\" = information card only (hrs text). Pairs not listed here use saved real routes (routes-auto.js) or an estimate.\nconst ROUTES=[\n"+D.ROUTES.map(r=>'{"a":'+JSON.stringify(r.a)+',"b":'+JSON.stringify(r.b)+',"opts":[\n'+r.opts.map(o=>JSON.stringify(cleanO(o))).join(",\n")+"]}").join(",\n")+"\n];\n"}
+ const parseRoutes=t=>new Function(t+";return{STOPS:STOPS,ROUTES:ROUTES}")();
+ function serializeAuto(A){return"// Filled by update-site.html and corrected in the dashboard (Routes tab). n=name, k=km, m=minutes, p=road points, s=scenery 1-5, rv=checked by a person, rd=road, g=why go, w=watch out.\nconst RAUTO={\"main\":"+JSON.stringify(A.main||[])+",\"r\":{\n"+Object.keys(A.r||{}).sort().map(k=>JSON.stringify(k)+":"+JSON.stringify(A.r[k])).join(",\n")+"\n}};\n"}
+ const parseAuto=t=>new Function(t+";return RAUTO")();
+ const api={TY,ROADS,RES,DEFAULT_NOTE,DEFAULT_DESC,slug,uid,inSL,check,status,serialize,parseData,integrity,ST_TYPES,MULTS,checkStop,checkRoute,checkAuto,serializeRoutes,parseRoutes,serializeAuto,parseAuto};
  if(typeof module!=="undefined")module.exports=api;return api})();

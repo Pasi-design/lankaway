@@ -45,3 +45,15 @@ ROUTE CHOICES: for popular pairs the Route Budget page shows 2-3 routes side by 
 why go, watch out, stops on the way) with a Recommended badge based on what matters to the visitor (balanced, fastest, cheapest,
 smoothest road, most beautiful). Scenic train options are shown as information cards. Edit or add routes in data/routes.js (ROUTES).
 "Check live map routes" asks a free OpenStreetMap routing server for extra alternatives (distance and time only).
+
+AUTOMATIC ROUTES: update-site.html now also fetches real road routes (OpenStreetMap routing, free) for new places to the main towns and to other places,
+and saves them in data/routes-auto.js (download BOTH places.js and routes-auto.js and replace them in data/).
+Scenery stars on these routes are an ESTIMATE (attractions near the road, hill country, busy towns) and are labelled "estimated".
+Routes you wrote by hand in data/routes.js always come first. Press Update again to retry any routes that failed.
+
+ROUTES EDITOR (dashboard.html > Routes tab):
+ - Popular routes: edit the route choices (name, distance, speed type, road condition, scenery stars, why go, watch out, road points) with a live preview.
+ - Saved real routes: the routes fetched by update-site.html. Correct the scenery stars, road condition and text, then tick "I checked this route"
+   (this removes "(estimated)" for visitors). Use "Mark all as checked" for a pair.
+ - Stops on the way: edit, add or delete stops (name, type, location, visit time, tip).
+ Save all changes writes data/routes.js and data/routes-auto.js (with backups in backups/). Update-site never overwrites routes you already checked.

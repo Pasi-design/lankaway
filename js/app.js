@@ -51,7 +51,7 @@ function route(){
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("show",s.id==="v-"+v));
  document.querySelectorAll("a.l").forEach(a=>a.classList.toggle("on",a.dataset.n===(pl>=0?"x":v==="post"?"blog":v)));
  if(post)postPage(post);
- if(pl>=0)placePage(pl);if(h==="finder")render();if(h==="planner")renderPlanner();if(h==="route")renderRoute();updBar();document.querySelector("nav").classList.remove("open");window.scrollTo(0,0)}
+ if(pl>=0)placePage(pl);if(h==="finder")render();if(h==="planner")renderPlanner();if(h==="route"){loadAuto();renderRoute()}updBar();document.querySelector("nav").classList.remove("open");window.scrollTo(0,0)}
 const SL=[{"c":"Galle · Southern Coast"},{"c":"Nuwara Eliya · Tea Country"},{"c":"Sigiriya · Lion Rock"},{"c":"Ella · Nine Arches Bridge"}];
 const sd=$("slides");sd.innerHTML=SL.map((s,k)=>`<div class="sl" style="background-image:url(images/hero-${k+1}.jpg),url(images/hero-${k+1}.svg)"></div>`).join("");
 let si=0;const sls=sd.children;function sn(){[...sls].forEach((e,k)=>e.classList.toggle("on",k===si));$("cap").textContent="📍 "+SL[si].c;si=(si+1)%SL.length}sn();setInterval(sn,5500);
@@ -134,12 +134,23 @@ const RS={open:false,key:"",sel:new Set(),w:6,list:[],opt:null,pr:"balanced",liv
 const PRI={balanced:["⚖️ Balanced",{t:.3,c:.2,r:.2,s:.3}],fastest:["⚡ Fastest",{t:.7,c:.1,r:.1,s:.1}],cheapest:["💰 Cheapest",{t:.15,c:.7,r:.05,s:.1}],smooth:["🛣️ Smoothest road",{t:.2,c:.1,r:.6,s:.1}],beauty:["🌄 Most beautiful",{t:.1,c:.1,r:.1,s:.7}]};
 const RRANK={good:0,fair:.5,rough:1};
 const fmtH=h=>{const m=Math.round(h*60);return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m"};
-function locOf(name){const n=String(name||"").trim().toLowerCase();if(!n)return null;if(TM[n])return{n:TM[n][0],c:[TM[n][1],TM[n][2]]};
- let i=P.findIndex(p=>p.n.toLowerCase()===n);if(i<0&&n.length>=4)i=P.findIndex(p=>p.n.toLowerCase().includes(n));return i>=0?{n:P[i].n,c:PC[i]}:null}
+function locOf(name){const n=String(name||"").trim().toLowerCase();if(!n)return null;if(TM[n])return{n:TM[n][0],c:[TM[n][1],TM[n][2]],k:"t:"+TM[n][0]};
+ let i=P.findIndex(p=>p.n.toLowerCase()===n);if(i<0&&n.length>=4)i=P.findIndex(p=>p.n.toLowerCase().includes(n));return i>=0?{n:P[i].n,c:PC[i],k:"p:"+P[i].id}:null}
 function optionsFor(A,B){const f=(x,name)=>{const p=x.n.toLowerCase(),q=name.toLowerCase();return p===q||p.startsWith(q)||q.startsWith(p)};
  let r=ROUTES.find(r=>f(A,r.a)&&f(B,r.b)),rev=false;if(!r){r=ROUTES.find(r=>f(A,r.b)&&f(B,r.a));rev=!!r}
+ if(!r){const au=autoOpts(A,B);if(au.length)return au}
  if(!r)return[{id:"direct",direct:true,name:"Direct route (estimate)",road:"fair",unknown:true,scenic:3,mult:.8,via:[],good:"No saved road path for this pair yet.",watch:"Check the real route in Google Maps."}];
  return r.opts.map(o=>({...o,via:o.via&&rev?[...o.via].reverse():o.via}))}
+/* Saved real routes (data/routes-auto.js, loaded only on the route page) */
+function loadAuto(){if(typeof RAUTO!=="undefined"||window.__ra)return;window.__ra=1;const s=document.createElement("script");s.src="data/routes-auto.js";s.onload=()=>{if(location.hash==="#route")renderRoute()};document.head.appendChild(s)}
+function keysFor(e){const ks=e.k?[e.k]:[];if(e.k&&e.k[0]==="p"){let b=null,bd=5;(RAUTO.main||[]).forEach(n=>{const t=TM[n.toLowerCase()];if(t){const d=hv(e.c,[t[1],t[2]]);if(d<bd){bd=d;b="t:"+t[0]}}});if(b)ks.push(b)}return ks}
+function autoOpts(A,B){if(typeof RAUTO==="undefined"||!RAUTO.r)return[];
+ for(const ka of keysFor(A))for(const kb of keysFor(B)){if(ka===kb)continue;const rev=ka>kb,L=RAUTO.r[rev?kb+"|"+ka:ka+"|"+kb];if(!L||!L.length)continue;
+  return L.map((o,i)=>{const mid=o.p.slice(1,-1),via=rev?[...mid].reverse():mid,hill=o.h>.3,road=o.rd||(o.x?"good":"fair");
+   return{id:"auto"+i,name:o.n+(L.length>1?" · route "+(i+1):""),km:o.k,mult:o.u||.8,road,unknown:!(o.rd||o.x),scenic:o.s,est:!o.rv,via,
+    good:o.g||(o.c>0?"About "+o.c+" attraction"+(o.c>1?"s":"")+" near this road. Real road route from the map.":"Real road route from the map."),
+    watch:o.w||((o.x?"A toll applies (check the current rate). ":"")+(hill?"Winding hill roads, allow extra time. ":"")+"Check traffic in Google Maps.")}})}
+ return[]}
 function geoOn(pts,s){const k=Math.cos(pts[0][0]*Math.PI/180)*111.32,X=p=>[(p[1]-pts[0][1])*k,(p[0]-pts[0][0])*110.57],q=X(s);let best=1e9,pos=0,cum=0,ok=true;
  for(let i=1;i<pts.length;i++){const a=X(pts[i-1]),b=X(pts[i]),dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy,raw=L2?((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L2:0,t=Math.max(0,Math.min(1,raw)),d=Math.hypot(q[0]-(a[0]+t*dx),q[1]-(a[1]+t*dy)),L=Math.sqrt(L2);
   if(d<best){best=d;pos=cum+t*L;ok=!((i===1&&raw<0)||(i===pts.length-1&&raw>1))}cum+=L}
@@ -171,7 +182,7 @@ function renderRoute(){
   const r=RC[o.road]||RC.fair,on=o===sel,st=stopsAlong(o.pts,A,B,4,o.sc),km=on?kmSel:o.km;
   return`<div class="oc ${on?"on":""} ${o===best&&many?"best":""}"><div class="ob">${badges(o).map(b=>`<span class="tag">${b}</span>`).join("")}</div><h3>${esc(o.name)}</h3>
   <div class="os"><div><small>Distance</small><b>${km} km</b></div><div><small>${V[vi][1]} time</small><b>${fmtH(km/(V[vi][2]*(o.mult||1)))}</b></div><div><small>${V[vi][1]} cost</small><b>${fmt(cost(km,vi))}</b></div></div>
-  <div class="road"><span class="dot" style="background:${o.unknown?"#888":r[0]}"></span><b>${o.unknown?"Road not rated":r[1]}</b> · Scenery <span style="color:var(--ac2)">${stars(o.scenic||3)}</span></div>
+  <div class="road"><span class="dot" style="background:${o.unknown?"#888":r[0]}"></span><b>${o.unknown?"Road not rated":r[1]}</b> · Scenery <span style="color:var(--ac2)">${stars(o.scenic||3)}</span>${o.est?` <span class="cmp">(estimated)</span>`:""}</div>
   <p>${esc(o.good)}</p><p class="cmp">⚠️ ${esc(o.watch)}</p>${st.length?`<div class="cmp">On the way: ${st.slice(0,3).map(s=>esc(s.n)).join(", ")}${st.length>3?" +"+(st.length-3)+" more":""}</div>`:""}
   <button class="addb ${on?"on":""}" data-ro="${esc(o.id)}">${on?"✓ Selected route":"Use this route"}</button></div>`};
  const lv=RS.live&&RS.live.key===key?RS.live:null;

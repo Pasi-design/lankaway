@@ -12,7 +12,7 @@ async function kv(mode,k,v){const db=await idb();return new Promise((ok,no)=>{co
 async function dirAt(root,path,create){let d=root;for(const s of path.split("/").filter(Boolean))d=await d.getDirectoryHandle(s,{create});return d}
 async function writeFile(path,data){const a=path.split("/"),n=a.pop(),d=await dirAt(HND,a.join("/"),true),w=await(await d.getFileHandle(n,{create:true})).createWritable();await w.write(data);await w.close()}
 async function readText(path){const a=path.split("/"),n=a.pop();return(await(await dirAt(HND,a.join("/"),false)).getFileHandle(n)).getFile().then(f=>f.text())}
-async function prune(){const d=await dirAt(HND,"backups",false),n=[];for await(const[k,v]of d.entries())if(v.kind==="file")n.push(k);n.sort();while(n.length>30)await d.removeEntry(n.shift())}
+async function prune(){const d=await dirAt(HND,"backups",false),n=[];for await(const[k,v]of d.entries())if(v.kind==="file")n.push(k);n.sort();while(n.length>60)await d.removeEntry(n.shift())}
 function showConn(){$("conn").className="d-cn"+(HND?" ok":"");$("conn").textContent=HND?"✓ Connected: "+HND.name:"Not connected (Save will download files)"}
 async function connect(forceNew){
  if(!window.showDirectoryPicker){say("This browser can't save into a folder. Use Chrome or Edge on a computer. Until then, Save downloads the files for you to copy.","warn");return}
@@ -83,21 +83,23 @@ function showReport(){const R=allResults(),m=DC.integrity(D),errs=R.filter(x=>x.
  $("report").hidden=false;$("report").innerHTML=`<h2 style="margin:0">Check everything</h2><p>${R.length} places · ${errs.length} with errors · ${warn.length} to double-check · ${ok} perfect</p>`+
  (m.length?"<h3>Data problems</h3><ul>"+m.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"")+
  (errs.length?"<h3>Errors (must fix)</h3>"+errs.map(x=>`<p><b>${esc(x.p.n)}</b><ul>${x.r.E.map(y=>"<li>"+esc(y)+"</li>").join("")}</ul></p>`).join(""):"")+
- (warn.length?"<h3>To double-check</h3>"+warn.map(x=>`<p><b>${esc(x.p.n)}</b>: ${x.r.W.map(esc).join("; ")}</p>`).join(""):"");$("report").scrollIntoView&&$("report").scrollIntoView();return{errs,m}}
-async function saveAll(){const R=showReport();if(R.errs.length||R.m.length){say("Fix the problems listed below first, then save again.","err");return}
- const text=DC.serialize(D),stamp=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14),files=Object.keys(PEND);
- try{if(HND){try{await writeFile("backups/places-"+stamp+".js",await readText("data/places.js"));await prune()}catch(e){}
-   for(const f of files)await writeFile(f,PEND[f]);await writeFile("data/places.js",text);
-   say(`✅ Saved ${files.length} image(s) and data/places.js. A backup of the old file is in <b>backups/</b>. Now upload your site.`,"ok")}
-  else{for(const f of files)await dl(f.split("/").pop(),PEND[f]);await dl("places.js",new Blob([text],{type:"text/javascript"}));
-   say(`Downloaded places.js and ${files.length} image(s). Put <b>places.js</b> in the <b>data</b> folder and the images in <b>images/places</b>. Tip: press “Connect site folder” to skip this.`,"ok")}
-  files.forEach(f=>delete PEND[f]);D.P.forEach(p=>delete p._new);dirty=false;$("bsave").textContent="💾 Save all changes";drawList();if(sel>=0)selectPlace(sel)}
+ (warn.length?"<h3>To double-check</h3>"+warn.map(x=>`<p><b>${esc(x.p.n)}</b>: ${x.r.W.map(esc).join("; ")}</p>`).join(""):"");$("report").innerHTML+=routesReportHTML();$("report").scrollIntoView&&$("report").scrollIntoView();return{errs,m}}
+async function saveAll(){const R=showReport(),RR=routesCheck();if(R.errs.length||R.m.length||RR.errs){say("Fix the problems listed below first, then save again.","err");return}
+ const stamp=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14),files=Object.keys(PEND),out=[];
+ if(dirty||files.length)out.push({path:"data/places.js",text:DC.serialize(D)});routesFiles().forEach(f=>out.push(f));
+ if(!out.length){say("Nothing to save: no changes.","warn");return}
+ try{if(HND){for(const f of out){try{const n=f.path.split("/").pop().replace(".js","");await writeFile("backups/"+n+"-"+stamp+".js",await readText(f.path))}catch(e){}}try{await prune()}catch(e){}
+   for(const f of files)await writeFile(f,PEND[f]);for(const f of out)await writeFile(f.path,f.text);
+   say(`✅ Saved ${out.length} data file(s) and ${files.length} image(s). Backups of the old files are in <b>backups/</b>. Now upload your site.`,"ok")}
+  else{for(const f of files)await dl(f.split("/").pop(),PEND[f]);for(const f of out)await dl(f.path.split("/").pop(),new Blob([f.text],{type:"text/javascript"}));
+   say(`Downloaded ${out.map(f=>"<b>"+f.path.split("/").pop()+"</b>").join(", ")} and ${files.length} image(s). Put each data file in the <b>data</b> folder and the images in <b>images/places</b>. Tip: press “Connect site folder” to skip this.`,"ok")}
+  files.forEach(f=>delete PEND[f]);D.P.forEach(p=>delete p._new);dirty=false;routesSaved();$("bsave").textContent="💾 Save all changes";drawList();if(sel>=0)selectPlace(sel)}
  catch(e){say("Could not save: "+esc(e.message),"err")}}
 /* ---------- start ---------- */
 D.P.forEach(p=>{if(!p.id){p.id=DC.uid(D.P,p.n,p);dirty=true}});
 $("bconn").onclick=()=>connect(false);$("bsave").onclick=saveAll;$("bchk").onclick=showReport;$("bnew").onclick=newPlace;$("lq").oninput=drawList;
 const ed=$("ed");ed.addEventListener("input",onFormInput);ed.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.f)onFile(e);else if(e.target.type==="select-one"||e.target.type==="checkbox")onFormInput(e)});
 ed.addEventListener("input",onRange);ed.addEventListener("click",onClick);$("plist").addEventListener("click",onClick);
-window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+window.addEventListener("beforeunload",e=>{if(dirty||dirtyR||dirtyA){e.preventDefault();e.returnValue=""}});
 drawList();showConn();
 (async()=>{try{const h=await kv("get","dir");if(h&&(await h.queryPermission({mode:"readwrite"}))==="granted"){HND=h;showConn()}else if(h)say("Click “Connect site folder” once to allow saving into your folder again.","warn")}catch(e){}})();

@@ -1,0 +1,2 @@
+// Filled by update-site.html (real road routes between main towns and places). Do not edit by hand.
+const RAUTO={"main":["Colombo","Kandy","Galle","Jaffna","Anuradhapura","Trincomalee","Batticaloa","Nuwara Eliya","Badulla","Ratnapura","Matara","Negombo","Kurunegala","Dambulla","Polonnaruwa","Hambantota","Kalutara","Hatton","Bandarawela","Ella","Monaragala","Vavuniya","Kegalle","Tissamaharama"],"r":{}};
