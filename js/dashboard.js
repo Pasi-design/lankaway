@@ -83,23 +83,23 @@ function showReport(){const R=allResults(),m=DC.integrity(D),errs=R.filter(x=>x.
  $("report").hidden=false;$("report").innerHTML=`<h2 style="margin:0">Check everything</h2><p>${R.length} places · ${errs.length} with errors · ${warn.length} to double-check · ${ok} perfect</p>`+
  (m.length?"<h3>Data problems</h3><ul>"+m.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"")+
  (errs.length?"<h3>Errors (must fix)</h3>"+errs.map(x=>`<p><b>${esc(x.p.n)}</b><ul>${x.r.E.map(y=>"<li>"+esc(y)+"</li>").join("")}</ul></p>`).join(""):"")+
- (warn.length?"<h3>To double-check</h3>"+warn.map(x=>`<p><b>${esc(x.p.n)}</b>: ${x.r.W.map(esc).join("; ")}</p>`).join(""):"");$("report").innerHTML+=routesReportHTML();$("report").scrollIntoView&&$("report").scrollIntoView();return{errs,m}}
-async function saveAll(){const R=showReport(),RR=routesCheck();if(R.errs.length||R.m.length||RR.errs){say("Fix the problems listed below first, then save again.","err");return}
+ (warn.length?"<h3>To double-check</h3>"+warn.map(x=>`<p><b>${esc(x.p.n)}</b>: ${x.r.W.map(esc).join("; ")}</p>`).join(""):"");$("report").innerHTML+=routesReportHTML()+blogReportHTML();$("report").scrollIntoView&&$("report").scrollIntoView();return{errs,m}}
+async function saveAll(){const R=showReport(),RR=routesCheck(),BB=blogCheck();if(R.errs.length||R.m.length||RR.errs||BB.errs){say("Fix the problems listed below first, then save again.","err");return}
  const stamp=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14),files=Object.keys(PEND),out=[];
- if(dirty||files.length)out.push({path:"data/places.js",text:DC.serialize(D)});routesFiles().forEach(f=>out.push(f));
+ if(dirty)out.push({path:"data/places.js",text:DC.serialize(D)});routesFiles().forEach(f=>out.push(f));blogFiles().forEach(f=>out.push(f));
  if(!out.length){say("Nothing to save: no changes.","warn");return}
  try{if(HND){for(const f of out){try{const n=f.path.split("/").pop().replace(".js","");await writeFile("backups/"+n+"-"+stamp+".js",await readText(f.path))}catch(e){}}try{await prune()}catch(e){}
    for(const f of files)await writeFile(f,PEND[f]);for(const f of out)await writeFile(f.path,f.text);
    say(`✅ Saved ${out.length} data file(s) and ${files.length} image(s). Backups of the old files are in <b>backups/</b>. Now upload your site.`,"ok")}
   else{for(const f of files)await dl(f.split("/").pop(),PEND[f]);for(const f of out)await dl(f.path.split("/").pop(),new Blob([f.text],{type:"text/javascript"}));
-   say(`Downloaded ${out.map(f=>"<b>"+f.path.split("/").pop()+"</b>").join(", ")} and ${files.length} image(s). Put each data file in the <b>data</b> folder and the images in <b>images/places</b>. Tip: press “Connect site folder” to skip this.`,"ok")}
-  files.forEach(f=>delete PEND[f]);D.P.forEach(p=>delete p._new);dirty=false;routesSaved();$("bsave").textContent="💾 Save all changes";drawList();if(sel>=0)selectPlace(sel)}
+   say(`Downloaded ${out.map(f=>"<b>"+f.path.split("/").pop()+"</b>").join(", ")} and ${files.length} image(s). Put each data file in the <b>data</b> folder and the images in <b>images/places</b> or <b>images/blog</b>. Tip: press “Connect site folder” to skip this.`,"ok")}
+  files.forEach(f=>delete PEND[f]);D.P.forEach(p=>delete p._new);dirty=false;routesSaved();blogSaved();$("bsave").textContent="💾 Save all changes";drawList();if(sel>=0)selectPlace(sel)}
  catch(e){say("Could not save: "+esc(e.message),"err")}}
 /* ---------- start ---------- */
 D.P.forEach(p=>{if(!p.id){p.id=DC.uid(D.P,p.n,p);dirty=true}});
 $("bconn").onclick=()=>connect(false);$("bsave").onclick=saveAll;$("bchk").onclick=showReport;$("bnew").onclick=newPlace;$("lq").oninput=drawList;
 const ed=$("ed");ed.addEventListener("input",onFormInput);ed.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.f)onFile(e);else if(e.target.type==="select-one"||e.target.type==="checkbox")onFormInput(e)});
 ed.addEventListener("input",onRange);ed.addEventListener("click",onClick);$("plist").addEventListener("click",onClick);
-window.addEventListener("beforeunload",e=>{if(dirty||dirtyR||dirtyA){e.preventDefault();e.returnValue=""}});
+window.addEventListener("beforeunload",e=>{if(dirty||dirtyR||dirtyA||dirtyB){e.preventDefault();e.returnValue=""}});
 drawList();showConn();
 (async()=>{try{const h=await kv("get","dir");if(h&&(await h.queryPermission({mode:"readwrite"}))==="granted"){HND=h;showConn()}else if(h)say("Click “Connect site folder” once to allow saving into your folder again.","warn")}catch(e){}})();

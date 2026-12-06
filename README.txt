@@ -57,3 +57,9 @@ ROUTES EDITOR (dashboard.html > Routes tab):
    (this removes "(estimated)" for visitors). Use "Mark all as checked" for a pair.
  - Stops on the way: edit, add or delete stops (name, type, location, visit time, tip).
  Save all changes writes data/routes.js and data/routes-auto.js (with backups in backups/). Update-site never overwrites routes you already checked.
+
+BLOG EDITOR (dashboard.html > Blog tab):
+ - Write a post: title, subtitle, category, date, read time (Auto), emoji and colours, short summary, cover image and hero image (resized for you).
+ - Content is built from blocks: paragraph, heading, image (with caption), list, quote, tip box. Move blocks with the arrows. Use **bold** and [link text](#finder) in text.
+ - Draft posts are hidden on the site; set the status to Published when ready. A live preview shows the card and the full page.
+ - Save all changes writes data/blog.js and the images in images/blog/ (with a backup). Note: draft text is still inside blog.js, so don't put secrets in drafts.

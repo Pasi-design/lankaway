@@ -63,5 +63,26 @@ const DC=(()=>{
  const parseRoutes=t=>new Function(t+";return{STOPS:STOPS,ROUTES:ROUTES}")();
  function serializeAuto(A){return"// Filled by update-site.html and corrected in the dashboard (Routes tab). n=name, k=km, m=minutes, p=road points, s=scenery 1-5, rv=checked by a person, rd=road, g=why go, w=watch out.\nconst RAUTO={\"main\":"+JSON.stringify(A.main||[])+",\"r\":{\n"+Object.keys(A.r||{}).sort().map(k=>JSON.stringify(k)+":"+JSON.stringify(A.r[k])).join(",\n")+"\n}};\n"}
  const parseAuto=t=>new Function(t+";return RAUTO")();
- const api={TY,ROADS,RES,DEFAULT_NOTE,DEFAULT_DESC,slug,uid,inSL,check,status,serialize,parseData,integrity,ST_TYPES,MULTS,checkStop,checkRoute,checkAuto,serializeRoutes,parseRoutes,serializeAuto,parseAuto};
+ /* ---- blog posts ---- */
+ const BLOG_ID=/^blog-[a-z0-9]+(-[a-z0-9]+)*$/,BTYPES=["p","h","img","list","quote","tip"];
+ const validDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||"")&&!isNaN(new Date(d));
+ function checkPost(D,i){const p=D.B[i],E=[],W=[],pub=p.status==="published",bl=p.blocks||[];
+  if(!String(p.title||"").trim())E.push("Title is empty");
+  if(!BLOG_ID.test(p.id||""))E.push("ID must start with “blog-” and use lowercase letters, numbers and hyphens");else if(D.B.some((q,j)=>j!==i&&q.id===p.id))E.push("ID is already used by another post");
+  if(!validDate(p.date))E.push("Date must be a real date");
+  if(p.status!=="draft"&&p.status!=="published")E.push("Status must be draft or published");
+  if(!/^#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}$/.test(p.bg||""))E.push("Colours must look like #10b981,#0b6e8a");
+  if(pub&&!bl.length)E.push("A published post needs at least one block of content");
+  bl.forEach((b,k)=>{const t="Block "+(k+1)+": ";if(!BTYPES.includes(b.t)){E.push(t+"unknown type");return}
+   if(["p","h","tip","quote"].includes(b.t)&&!String(b.x||"").trim())(pub?E:W).push(t+"is empty");
+   if(b.t==="img"&&!String(b.src||"").trim())E.push(t+"image is missing");
+   if(b.t==="list"&&!(b.items||[]).length)(pub?E:W).push(t+"list is empty")});
+  if(!String(p.summary||"").trim())W.push("No short summary (shown on the blog card and in Google)");else if(p.summary.length>160)W.push("Summary is "+p.summary.length+" characters. Under 160 reads best.");
+  if(!p.cover&&!p.hero)W.push("No cover or hero image");
+  if(!String(p.sub||"").trim())W.push("No subtitle");
+  if(!String(p.read||"").trim())W.push("No read time");
+  return{E,W}}
+ function serializeBlog(B){return"// Blog posts. Written by the LankaWay dashboard (Blog tab). status: \"published\" or \"draft\" (drafts are hidden on the site).\n// blocks: {t:\"p\"|\"h\"|\"tip\"|\"quote\"|\"img\"|\"list\", ...}. Text supports **bold** and [link text](#finder).\nconst B=[\n"+B.map(p=>{const q=cleanO(p),bl=q.blocks||[];delete q.blocks;return JSON.stringify(q).slice(0,-1)+(Object.keys(q).length?",":"")+'"blocks":[\n'+bl.map(b=>JSON.stringify(cleanO(b))).join(",\n")+"]}"}).join(",\n")+"\n];\n"}
+ const parseBlog=t=>new Function(t+";return B")();
+ const api={TY,ROADS,RES,DEFAULT_NOTE,DEFAULT_DESC,slug,uid,inSL,check,status,serialize,parseData,integrity,ST_TYPES,MULTS,checkStop,checkRoute,checkAuto,serializeRoutes,parseRoutes,serializeAuto,parseAuto,checkPost,serializeBlog,parseBlog,BLOG_ID};
  if(typeof module!=="undefined")module.exports=api;return api})();

@@ -14,7 +14,7 @@ function routesReportHTML(){const k=KNOWN(),L=[];let w=0;
  return`<h3>Routes</h3><p>${ROUTES.length} popular routes · ${STOPS.length} stops · ${tot} saved real routes (${unrev} not checked yet, shown to visitors as “estimated”)</p>`+(L.length?"<h3>Route errors (must fix)</h3>"+L.join(""):"<p>✓ No route errors.</p>")+(w?`<p class="d-hint">${w} small suggestions (empty “why go” / “watch out” / tips) are shown inside each editor.</p>`:"")}
 /* ---------- tabs ---------- */
 document.querySelector(".d-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;document.querySelectorAll(".d-tabs:first-of-type button").forEach(x=>x.classList.toggle("on",x===b));
- $("tab-places").hidden=b.dataset.tab!=="places";$("tab-routes").hidden=b.dataset.tab!=="routes";if(b.dataset.tab==="routes")rList()});
+ $("tab-places").hidden=b.dataset.tab!=="places";$("tab-routes").hidden=b.dataset.tab!=="routes";$("tab-blog").hidden=b.dataset.tab!=="blog";if(b.dataset.tab==="blog")bList();if(b.dataset.tab==="routes")rList()});
 $("rsub").addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(!b)return;RV.sub=b.dataset.sub;[...$("rsub").children].forEach(x=>x.classList.toggle("on",x===b));$("rq").value="";$("runrevw").hidden=RV.sub!=="auto";$("r_ed").innerHTML="<p style='color:var(--mu)'>Pick an item on the left.</p>";rList()});
 /* ---------- list ---------- */
 function rList(){const q=$("rq").value.trim().toLowerCase(),k=KNOWN();let h="";
