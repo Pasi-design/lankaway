@@ -130,11 +130,12 @@ function blogGrid(){const l=BP();$("bgrid").innerHTML=l.length?l.map(p=>{const c
  return`<a class="card bc" href="#${esc(p.id)}"><div class="top" style="background:${cv?`url(${esc(cv)}) center/cover,`:""}linear-gradient(135deg,${c[0]},${c[1]||c[0]})">${cv?"":esc(p.e||"📝")}</div><div class="body"><div class="meta">${[bd(p.date),p.read&&p.read+" read"].filter(Boolean).map(esc).join(" · ")}</div><h3>${esc(p.title)}</h3><p>${esc(p.summary||"")}</p><b style="color:var(--ac);margin-top:auto">Read more →</b></div></a>`}).join(""):"<p>No posts yet.</p>"}
 
 /* ---------- Route budget: route choices + stops on the way ---------- */
-const RS={open:false,key:"",sel:new Set(),w:6,list:[],opt:null,pr:"balanced",live:null};
+const RS={ta:"town",tb:"town",open:false,key:"",sel:new Set(),w:6,list:[],opt:null,pr:"balanced",live:null};
 const PRI={balanced:["⚖️ Balanced",{t:.3,c:.2,r:.2,s:.3}],fastest:["⚡ Fastest",{t:.7,c:.1,r:.1,s:.1}],cheapest:["💰 Cheapest",{t:.15,c:.7,r:.05,s:.1}],smooth:["🛣️ Smoothest road",{t:.2,c:.1,r:.6,s:.1}],beauty:["🌄 Most beautiful",{t:.1,c:.1,r:.1,s:.7}]};
 const RRANK={good:0,fair:.5,rough:1};
 const fmtH=h=>{const m=Math.round(h*60);return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m"};
-function locOf(name){const n=String(name||"").trim().toLowerCase();if(!n)return null;if(TM[n])return{n:TM[n][0],c:[TM[n][1],TM[n][2]],k:"t:"+TM[n][0]};
+function locOf(name,type){const n=String(name||"").trim().toLowerCase();if(!n)return null;
+ if(type!=="place"){if(TM[n])return{n:TM[n][0],c:[TM[n][1],TM[n][2]],k:"t:"+TM[n][0]};if(type==="town")return null}
  let i=P.findIndex(p=>p.n.toLowerCase()===n);if(i<0&&n.length>=4)i=P.findIndex(p=>p.n.toLowerCase().includes(n));return i>=0?{n:P[i].n,c:PC[i],k:"p:"+P[i].id}:null}
 function optionsFor(A,B){const f=(x,name)=>{const p=x.n.toLowerCase(),q=name.toLowerCase();return p===q||p.startsWith(q)||q.startsWith(p)};
  let r=ROUTES.find(r=>f(A,r.a)&&f(B,r.b)),rev=false;if(!r){r=ROUTES.find(r=>f(A,r.b)&&f(B,r.a));rev=!!r}
@@ -161,10 +162,10 @@ const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
 async function liveRoutes(A,B){RS.live={key:RS.key,s:"loading"};renderRoute();
  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000),r=await fetch(`https://router.project-osrm.org/route/v1/driving/${A.c[1]},${A.c[0]};${B.c[1]},${B.c[0]}?alternatives=3&overview=false`,{signal:c.signal});clearTimeout(t);const j=await r.json();if(j.code!=="Ok")throw 0;RS.live={key:RS.key,s:"ok",r:j.routes.map(x=>({km:Math.round(x.distance/1000),min:Math.round(x.duration/60)}))}}catch(e){RS.live={key:RS.key,s:"err"}}renderRoute()}
 function renderRoute(){
- const A=locOf($("ra").value),B=locOf($("rb").value),out=$("rout");$("rhint").textContent="";
- if(!A||!B){$("rhint").textContent="Choose towns or places from the suggestions for both From and To.";out.innerHTML="";return}
+ const A=locOf($("ra").value,RS.ta),B=locOf($("rb").value,RS.tb),out=$("rout");$("rhint").textContent="";
+ if(!A||!B){$("rhint").textContent="Choose "+(!A?RS.ta:RS.tb)+" names from the suggestions for From and To (use the Town / Place switch to change the list).";out.innerHTML="";return}
  if(A.n===B.n){$("rhint").textContent="From and To are the same place.";out.innerHTML="";return}
- const key=A.n+">"+B.n;if(RS.key!==key){RS.key=key;RS.sel=new Set();RS.open=false;RS.opt=null;RS.live=null}
+ const key=A.k+">"+B.k;if(RS.key!==key){RS.key=key;RS.sel=new Set();RS.open=false;RS.opt=null;RS.live=null}
  const ppl=Math.max(1,+$("rp").value||1),m=$("rr").value==="1"?2:1,vi=+$("rv").value,ov=+$("rk").value;
  const units=v=>v===0?ppl:Math.ceil(ppl/(v===1?4:2)),cost=(k,v)=>k*m*rt(v)*units(v);
  const opts=optionsFor(A,B).map(o=>{if(o.mode==="train")return{...o};const pts=[A.c,...(o.via||[]),B.c],L=geoOn([...pts,pts[pts.length-1]],pts[0]).total,km=o.km||Math.max(5,Math.round(L*1.38/5)*5);
@@ -200,12 +201,15 @@ function renderRoute(){
  ${chosen.length?`<p><a class="bk" target="_blank" rel="noopener" href="${gm(chosen)}">Open route with my stops in Google Maps ↗</a></p>`:""}<p class="cmp">Stop locations are approximate. Check the real route in Google Maps before you go.</p></div>`}
  h+=`<div class="panel pbox"><b>Want to compare more routes?</b> <button class="pb2" data-rt="live">${lv&&lv.s==="loading"?"Checking…":"Check live map routes"}</button>${lv&&lv.s==="err"?`<p class="cmp">Could not reach the free routing server right now. Try again later.</p>`:""}${lv&&lv.s==="ok"?`<div class="ocs" style="margin-top:10px">${lv.r.map((x,i)=>`<div class="oc"><h3>Live route ${i+1}</h3><div class="os"><div><small>Distance</small><b>${x.km} km</b></div><div><small>Drive time</small><b>${fmtH(x.min/60)}</b></div><div><small>${V[vi][1]} cost</small><b>${fmt(cost(x.km,vi))}</b></div></div></div>`).join("")}</div><p class="cmp">Live data from OpenStreetMap routing. Drive times are for a car in free-flowing traffic, so hill roads usually take longer. No scenery information.</p>`:""}</div>`;
  out.innerHTML=h}
-$("rl").innerHTML=[...new Set([...TW.map(t=>t[0]),...P.map(p=>p.n)])].sort().map(n=>`<option value="${esc(n)}">`).join("");
+$("rlt").innerHTML=[...new Set(TW.map(t=>t[0]))].sort().map(n=>`<option value="${esc(n)}">`).join("");$("rlp").innerHTML=[...new Set(P.map(p=>p.n))].sort().map(n=>`<option value="${esc(n)}">`).join("");
+function syncType(side){const id=side==="a"?"ra":"rb",type=RS["t"+side],inp=$(id);inp.setAttribute("list",type==="place"?"rlp":"rlt");inp.placeholder="Choose or type a "+type;[...$(side==="a"?"rat":"rbt").children].forEach(b=>b.classList.toggle("on",b.dataset.t===type))}
+function setType(side,type){const inp=$(side==="a"?"ra":"rb");RS["t"+side]=type;syncType(side);if(!locOf(inp.value,type))inp.value="";renderRoute()}
+["a","b"].forEach(s=>$(s==="a"?"rat":"rbt").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setType(s,b.dataset.t)}));
 ["ra","rb","rp","rr","rk","rv"].forEach(id=>$(id).oninput=renderRoute);
 ["ra","rb"].forEach(id=>{$(id).onfocus=function(){this.dataset.v=this.value;this.value=""};$(id).onblur=function(){if(!this.value.trim())this.value=this.dataset.v||"";renderRoute()}});
-$("rsw").onclick=()=>{const t=$("ra").value;$("ra").value=$("rb").value;$("rb").value=t;renderRoute()};
+$("rsw").onclick=()=>{const va=$("ra").value,vb=$("rb").value,ta=RS.ta;RS.ta=RS.tb;RS.tb=ta;$("ra").value=vb;$("rb").value=va;syncType("a");syncType("b");renderRoute()};
 $("rout").addEventListener("click",e=>{const b=e.target.closest("[data-rt],[data-pr],[data-ro]");if(!b)return;
- if(b.dataset.pr){RS.pr=b.dataset.pr;RS.opt=null}else if(b.dataset.ro){RS.opt=b.dataset.ro;RS.sel=new Set()}else if(b.dataset.rt==="live"){liveRoutes(locOf($("ra").value),locOf($("rb").value));return}else RS.open=!RS.open;renderRoute()});
+ if(b.dataset.pr){RS.pr=b.dataset.pr;RS.opt=null}else if(b.dataset.ro){RS.opt=b.dataset.ro;RS.sel=new Set()}else if(b.dataset.rt==="live"){liveRoutes(locOf($("ra").value,RS.ta),locOf($("rb").value,RS.tb));return}else RS.open=!RS.open;renderRoute()});
 $("rout").addEventListener("change",e=>{const t=e.target;if(t.dataset.rw){RS.w=+t.value;renderRoute()}else if(t.dataset.rs!==undefined){const s=RS.list[+t.dataset.rs];if(s){t.checked?RS.sel.add(s.n):RS.sel.delete(s.n);renderRoute()}}});
 
 /* start (kept last so every function and constant above exists) */
