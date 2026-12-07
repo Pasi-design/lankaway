@@ -19,6 +19,6 @@ const B=[
 {t:"h",x:"Motorbike"},
 {t:"p",x:"Cheap on fuel and flexible, but tiring on long trips and risky on wet mountain roads. Always wear a helmet."},
 {t:"h",x:"The simple formula"},
-{t:"p",x:"Cost = distance in km × cost per km, doubled for a round trip. Use our [Trip Finder](#finder) to do this instantly."},
+{t:"p",x:"Cost = distance in km × cost per km, doubled for a round trip. Use our [Find Place](find-place.html) to do this instantly."},
 {t:"tip",x:"Tip: Fuel prices change often, so adjust the fuel price in the finder settings."}]}
 ];

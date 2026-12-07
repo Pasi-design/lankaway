@@ -1,96 +1,54 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LankaWay – Plan Your Sri Lanka Trip</title>
-<meta name="description" content="Find the best places in Sri Lanka by trip length and vehicle. See road conditions and estimated travel cost for bus, car and motorbike.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B4%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123D35">
+<meta name="description" content="Discover Sri Lanka the smart way with LankaWay. Plan by trip length and vehicle, and compare road conditions, journey time and estimated costs.">
+<title>LankaWay — Discover Sri Lanka the smart way</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/marketing.css">
+<link rel="stylesheet" href="css/home.css">
 </head>
-<body>
-<nav><a href="#home" class="logo">Lanka<span>Way</span> 🌴</a>
-<button class="mb" id="mb" aria-label="Menu">☰</button><div class="links"><a class="l" data-n="home" href="#home">Home</a><a class="l" data-n="route" href="#route">Route Budget</a><a class="l" data-n="planner" href="#planner">Trip Builder</a><a class="l" data-n="blog" href="#blog">Blog</a><a class="l" data-n="about" href="#about">About</a><a class="cta" href="#finder">Find Places <i>→</i></a></div></nav>
+<body data-page="home">
 
-<section class="view" id="v-home">
- <div class="hero"><div class="slides" id="slides"></div><div class="shade"></div><div class="pts" id="pts"></div>
-  <div class="hin"><h1>Discover <em class="gl">Sri Lanka</em><br>the smart way</h1>
-  <p>LankaWay helps you pick a destination by trip length and vehicle, then shows road conditions and a realistic travel cost before you leave.</p>
-  <div class="hbtn"><a class="btn" href="#finder">Start exploring</a><a class="btn o" href="#planner">Build a trip</a></div>
-  <div class="cap" id="cap"></div></div><div class="scroll">Scroll ↓</div></div>
- <div class="stats"><div class="sec"><div class="g3"><div><b data-c="12">0</b><span>Top destinations</span></div><div><b data-c="3">0</b><span>Vehicle types</span></div><div><b data-c="3">0</b><span>Trip lengths</span></div><div><b data-c="100">0</b><span>% free to use</span></div></div></div></div>
- <div class="sec"><h2>Why this matters</h2><p class="sub">Sri Lanka looks small on a map, but travel times and road quality vary a lot.</p>
-  <div class="g3"><div class="box"><div class="ic">🛣️</div><h3>Roads differ</h3><p>150 km on an expressway is not the same as 150 km of mountain hairpins. Knowing the road saves hours.</p></div>
-  <div class="box"><div class="ic">💰</div><h3>Costs surprise people</h3><p>Bus, car and motorbike costs are very different. Seeing them upfront helps you budget honestly.</p></div>
-  <div class="box"><div class="ic">⏱️</div><h3>Time is limited</h3><p>A one-day trip and a three-day trip need different places. We filter so you don't over-plan.</p></div></div></div>
- <div class="band"><div class="sec"><h2>How it works</h2><p class="sub">Three quick steps from idea to plan.</p>
-  <div class="g3"><div class="step"><div class="num">1</div><h3>Choose your trip</h3><p style="color:var(--mu)">Pick 1, 2 or 3 days, or enter your own number of days, then a place type like hills, beach or culture.</p></div>
-  <div class="step"><div class="num">2</div><h3>Select your vehicle</h3><p style="color:var(--mu)">Bus, car or motorbike, and your starting city.</p></div>
-  <div class="step"><div class="num">3</div><h3>Compare and go</h3><p style="color:var(--mu)">See road condition, time and cost on each card, then open the map.</p></div></div>
-  <p style="text-align:center;margin-top:30px"><a class="cta" href="#finder" style="display:inline-block">Try the trip finder <i>→</i></a></p></div></div>
-<div class="teaser rv"><h2>Built by travellers, for travellers</h2><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. We started LankaWay to make trip planning in Sri Lanka simple and honest.</p><a class="btn" style="background:var(--ac);color:#fff;margin-top:10px" href="#about">About us</a></div>
-</section>
+<div id="site-header"></div>
 
-<section class="view" id="v-finder">
- <div class="fh"><h1>Trip Finder</h1><div>Pick trip length, vehicle &amp; starting city.</div></div>
- <main class="fm"><div class="panel">
-  <div class="row"><div class="grp" style="flex-basis:100%"><label>🔎 Search places you want to visit</label><input id="q" list="pl" placeholder="e.g. Ella, beach, safari, waterfall…" autocomplete="off"><datalist id="pl"></datalist></div></div>
-  <div class="row"><div class="grp"><label>Trip length</label><div class="chips" id="dur"></div><div id="cdw" style="display:none;margin-top:8px;color:var(--mu)">Days available: <input type="number" id="cd" min="4" max="30" value="5" style="width:90px;display:inline-block"> <small>(shows trips that fit in your days)</small></div></div><div class="grp"><label>Vehicle</label><div class="chips" id="veh"></div></div></div>
-  <div class="row"><div class="grp"><label>Starting from</label><input id="org" list="tl" value="Colombo" placeholder="Type a town" autocomplete="off"><datalist id="tl"></datalist><div class="hint" id="hint"></div></div>
-  <div class="grp"><label>Category</label><select id="typ"><option value="">All types</option></select></div>
-  <div class="grp"><label>Sort by</label><select id="srt"><option value="cost">Lowest cost</option><option value="dist">Nearest</option><option value="name">Name</option></select></div>
-  <div class="grp"><label>Trip</label><div class="chips"><button class="chip on" id="rt">Round trip</button></div></div></div>
-  <details><summary>Fuel &amp; fare settings (LKR)</summary><div class="rates"><div>🚌 Bus fare per km<input type="number" id="r0" value="5" min="0"></div><div>⛽ Fuel price per litre<input type="number" id="fp" value="300" min="0"></div></div>
-  <div class="rates"><div>🚗 Car km per litre<input type="number" id="kc" value="12" min="1"></div><div>🚗 Car wear per km<input type="number" id="wc" value="8" min="0"></div><div>🏍️ Bike km per litre<input type="number" id="kb" value="40" min="1"></div><div>🏍️ Bike wear per km<input type="number" id="wb" value="3" min="0"></div></div>
-  <div id="rtl" style="margin-top:10px;font-weight:600;color:var(--tx)"></div><div style="font-size:12px">Cost per km = fuel price ÷ km per litre + wear (tyres, service).</div></details>
- </div><div class="count" id="count"></div><div class="grid" id="grid"></div></main>
-</section>
+<main id="top">
+<section class="hero"><div class="container hero-grid">
+<div class="hero-copy"><span class="eyebrow">A smarter way to explore</span><h1>Discover <em>Sri Lanka</em><br>the smart way.</h1><p>LankaWay helps you choose where to go based on your time and vehicle — with road conditions, journey times and realistic travel costs before you leave.</p>
+<div class="hero-actions"><a class="btn btn-primary" href="find-place.html">Start exploring <span class="arrow">↗</span></a><a class="btn btn-secondary" href="trip-builder.html">Build a trip <span class="arrow">→</span></a></div>
+<div class="hero-note"><div class="avatar-stack"><span></span><span></span><span></span></div> Made for better journeys around the island</div></div>
+<div class="hero-visual"><div class="hero-photo"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1300&q=85" alt="Lush green mountain landscape"><div class="photo-shade"></div><div class="photo-caption"><small>Your next story starts here</small><strong>Ella · Hill Country</strong></div></div>
+<div class="floating-card weather-card"><div class="weather-icon">☀</div><div><small>Island state of mind</small><strong>Adventure awaits</strong></div></div>
+<div class="floating-card route-card"><small>PLAN WITH CONFIDENCE</small><strong>Know before you go.</strong><div class="route-line"></div><div class="route-meta"><span>Route insights</span><span>↗</span></div></div></div>
+</div><div class="scroll-cue"><span></span> Scroll to explore</div></section>
+<section class="stats"><div class="container stats-grid"><div class="stat"><strong>12</strong><span>Top destinations</span></div><div class="stat"><strong>3</strong><span>Vehicle types</span></div><div class="stat"><strong>3</strong><span>Trip lengths</span></div><div class="stat"><strong>100%</strong><span>Free to use</span></div></div></section>
+<section class="content-section" id="why"><div class="container"><div class="section-head reveal"><div><span class="eyebrow">Travel with clarity</span><h2>A little planning.<br><span style="color:var(--green)">A lot more exploring.</span></h2><p class="section-intro">Sri Lanka may look small on a map, but travel times and road quality can change the whole experience. LankaWay helps you make the most of every kilometre.</p></div></div>
+<div class="why-grid"><article class="why-card reveal"><div class="icon-box">⌁</div><h3>Roads are different</h3><p>150 km on an expressway is not the same as 150 km of mountain hairpins. Understand the route before you set off.</p></article><article class="why-card reveal"><div class="icon-box">₨</div><h3>Costs shouldn't surprise you</h3><p>Bus, car and motorbike journeys come with different costs. Compare estimated travel expenses and budget with confidence.</p></article><article class="why-card reveal"><div class="icon-box">◷</div><h3>Make time count</h3><p>A one-day escape and a three-day adventure need different destinations. Find places that fit the time you actually have.</p></article></div></div></section>
+<section class="content-section steps-section" id="how"><div class="container"><div class="section-head reveal"><div><span class="eyebrow">Simple by design</span><h2>From “let's go”<br>to a plan that works.</h2><p class="section-intro">Three quick steps to find a journey that fits your schedule, starting point and way of travelling.</p></div><a class="btn btn-primary" href="find-place.html">Try the trip finder <span class="arrow">↗</span></a></div>
+<div class="steps-grid"><article class="step reveal"><div class="step-number">01</div><h3>Choose your trip</h3><p>Pick 1, 2 or 3 days — or enter your own duration — then choose a place type such as hills, beach or culture.</p></article><article class="step reveal"><div class="step-number">02</div><h3>Select your vehicle</h3><p>Choose bus, car or motorbike and set your starting city to make the journey details more relevant.</p></article><article class="step reveal"><div class="step-number">03</div><h3>Compare and go</h3><p>Compare road conditions, travel time and estimated cost for each destination, then open the map and go.</p></article></div></div></section>
+<section class="content-section" id="destinations"><div class="container"><div class="section-head reveal"><div><span class="eyebrow">Find your kind of escape</span><h2>Small island.<br><span style="color:var(--green)">Endless directions.</span></h2><p class="section-intro">From misty mountain mornings to slow coastal afternoons, your next favourite place is closer than you think.</p></div></div>
+<div class="destination-grid">
+<a class="destination reveal" href="find-place.html?type=Hills"><img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1000&q=85" alt="Mountain landscape surrounded by green hills"><div class="destination-info"><small>01 · Highlands</small><h3>Chase the hills</h3><p>Cool air, green trails and big views</p></div></a>
+<a class="destination reveal" href="find-place.html?type=Beach"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=85" alt="Tropical beach and ocean"><div class="destination-info"><small>02 · Coast</small><h3>Find the coast</h3><p>Sun, sand and sea</p></div></a>
+<a class="destination reveal" href="find-place.html?type=Culture"><img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=85" alt="Ancient stone architecture"><div class="destination-info"><small>03 · Heritage</small><h3>Step into history</h3><p>Stories carved in time</p></div></a>
+<a class="destination reveal" href="find-place.html?type=Nature"><img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=800&q=85" alt="Wildlife in a green landscape"><div class="destination-info"><small>04 · Nature</small><h3>Go wild</h3><p>Wild places and quiet moments</p></div></a>
+<a class="destination reveal" href="route-budget.html"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=800&q=85" alt="Peaceful lake and mountains"><div class="destination-info"><small>05 · Slow travel</small><h3>Take the scenic way</h3><p>Unhurried days, beautiful routes</p></div></a></div>
+<div class="destinations-foot"><span>Just a glimpse of what the island has to offer.</span><a class="btn btn-primary" href="find-place.html">Explore destinations <span class="arrow">↗</span></a></div></div></section>
+<section class="content-section planner" id="planner"><div class="container planner-wrap"><div class="reveal"><span class="eyebrow">Your trip, your way</span><h2>Less guessing.<br>More going.</h2><p class="section-intro">Build a journey around the things that matter to you. Choose your available days, transport and starting point — LankaWay helps narrow down the possibilities.</p>
+<div class="planner-points"><div class="planner-point"><span class="check">✓</span><span>Find destinations that match your available trip length</span></div><div class="planner-point"><span class="check">✓</span><span>Compare travel options for bus, car and motorbike</span></div><div class="planner-point"><span class="check">✓</span><span>See useful route, time and estimated cost information</span></div></div><a class="btn btn-light" style="margin-top:30px" href="trip-builder.html">Build your trip <span class="arrow">↗</span></a></div>
+<div class="planner-preview reveal" id="finder" aria-label="Illustrative trip finder preview"><div class="preview-top"><strong>Plan your escape</strong><span class="preview-tag">TRIP FINDER</span></div><div class="preview-label">HOW LONG HAVE YOU GOT?</div><div class="choice-row"><div class="choice active">1 day</div><div class="choice">2 days</div><div class="choice">3 days</div></div><div class="preview-label">HOW WILL YOU TRAVEL?</div><div class="choice-row"><div class="choice active">🚌 Bus</div><div class="choice">🚗 Car</div><div class="choice">🏍 Bike</div></div><div class="preview-label">STARTING FROM</div><div class="choice" style="text-align:left;padding:13px 14px">📍 Colombo <span style="float:right">⌄</span></div><div class="preview-result"><div><small>YOUR NEXT STEP</small><strong>Find your destinations</strong></div><span style="font-size:1.5rem;color:var(--green)">↗</span></div><p style="font-size:.68rem;color:#9AA39C;margin:13px 0 0">Illustrative preview · Connect this section to the live trip finder.</p></div></div></section>
+<section class="content-section" id="road-smart"><div class="container road-grid"><div class="road-image reveal"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1100&q=85" alt="Winding road through mountain scenery"><div class="road-badge"><small>TRAVEL SMARTER</small><strong>The journey matters, too.</strong></div></div><div class="reveal"><span class="eyebrow">Beyond the destination</span><h2>Know the road.<br><span style="color:var(--green)">Enjoy the ride.</span></h2><p class="section-intro">A great trip isn't only about where you arrive. It's also about knowing what the journey asks of you.</p><div class="road-list"><div class="road-item"><div class="icon-box">⌁</div><div><h3>Road conditions</h3><p>Get a clearer idea of the route, terrain and road quality before departure.</p></div></div><div class="road-item"><div class="icon-box">◷</div><div><h3>Realistic travel time</h3><p>Plan around the journey, not just the distance shown on a map.</p></div></div><div class="road-item"><div class="icon-box">₨</div><div><h3>Estimated travel costs</h3><p>Understand the likely cost for your chosen transport and plan your budget.</p></div></div></div><a class="btn btn-primary" href="route-budget.html">Plan with confidence <span class="arrow">↗</span></a></div></div></section>
+<section class="content-section about" id="about"><div class="container about-wrap"><div class="about-mark reveal"><span>↗</span></div><div class="about-copy reveal"><span class="eyebrow">Built by travellers, for travellers</span><h2>More island.<br>Less uncertainty.</h2><p>We believe exploring Sri Lanka should feel exciting, not complicated. LankaWay brings trip length, transport choices, road insights and estimated costs into one simple place — helping travellers make more informed decisions before they set off.</p><p>Whether it's a quick day trip or a longer island adventure, we're here to make the planning part feel a little easier.</p><a class="btn btn-primary" href="about.html">Get to know LankaWay <span class="arrow">↗</span></a></div></div></section>
+<section class="final-cta"><div class="container"><div class="cta-panel reveal"><div><span class="eyebrow">Your next adventure is waiting</span><h2>Ready to see where Sri Lanka takes you?</h2><p>Choose your days. Pick your ride. Find your way.</p></div><a class="btn btn-primary" href="find-place.html">Start exploring <span class="arrow">↗</span></a></div></div></section>
+</main>
 
-<section class="view" id="v-route">
- <div class="fh"><h1>Route Budget</h1><div>Pick two places, see the cost, then find the best stops on the way.</div></div>
- <main class="fm"><div class="panel">
-  <div class="row"><div class="grp"><label>From <span class="seg" id="rat"><button type="button" data-t="town" class="on">Town</button><button type="button" data-t="place">Place</button></span></label><input id="ra" list="rlt" value="Kandy" autocomplete="off" placeholder="Choose or type a town"></div>
-  <div class="grp" style="flex:0 0 auto;align-self:flex-end"><button class="chip" id="rsw" aria-label="Swap">⇄</button></div>
-  <div class="grp"><label>To <span class="seg" id="rbt"><button type="button" data-t="town" class="on">Town</button><button type="button" data-t="place">Place</button></span></label><input id="rb" list="rlt" value="Nuwara Eliya" autocomplete="off" placeholder="Choose or type a town"></div></div>
-  <div class="row"><div class="grp"><label>Vehicle for stops summary</label><select id="rv"><option value="0">🚌 Bus</option><option value="1" selected>🚗 Car</option><option value="2">🏍️ Motorbike</option></select></div>
-  <div class="grp"><label>People</label><input type="number" id="rp" value="2" min="1" max="50"></div>
-  <div class="grp"><label>Trip type</label><select id="rr"><option value="1">Round trip</option><option value="0">One way</option></select></div>
-  <div class="grp"><label>Real distance in km (optional)</label><input type="number" id="rk" min="1" placeholder="from Google Maps"></div></div>
-  <datalist id="rlt"></datalist><datalist id="rlp"></datalist><div class="hint" id="rhint"></div></div>
- <div id="rout"></div></main></section>
+<div id="site-footer"></div>
 
-<section class="view" id="v-planner">
- <div class="fh"><h1>Trip Builder</h1><div>Pick several places and get one combined cost.</div></div>
- <main class="fm"><div class="panel">
-  <div class="row"><div class="grp"><label>Starting from</label><input id="po" list="tl" value="Colombo" placeholder="Type a town" autocomplete="off"></div>
-  <div class="grp"><label>Vehicle</label><select id="pv"><option value="0">🚌 Bus</option><option value="1" selected>🚗 Car</option><option value="2">🏍️ Motorbike</option></select></div>
-  <div class="grp"><label>People</label><input type="number" id="pp" value="2" min="1" max="50"></div>
-  <div class="grp"><label>Trip type</label><select id="pr"><option value="1">Round trip (return to start)</option><option value="0">One way</option></select></div></div>
-  <div class="row"><div class="grp" style="flex-basis:100%"><label>Add a place</label><select id="pa"></select></div></div>
-  <div style="font-size:12px;color:var(--mu)">Fuel price and fare settings are in the Trip Finder (Fuel &amp; fare settings).</div></div>
- <div id="pout"></div></main></section>
-
-<section class="view" id="v-blog">
- <div class="fh"><h1>Travel Blog</h1><div>Guides and tips for exploring Sri Lanka.</div></div>
- <main class="fm"><div class="grid" id="bgrid"></div></main>
-</section>
-<section class="view" id="v-post"><div class="ph" id="ph"></div><article class="post" id="pb"></article></section>
-
-<section class="view" id="v-about"><div class="fh"><h1>About Us</h1><div>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</div></div>
- <div class="sec" style="padding-top:30px"><h2>Our story</h2><p class="sub">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
- <div class="ab"><div class="box"><div class="ic">🎯</div><h3>Our mission</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.</p></div><div class="box"><div class="ic">👁️</div><h3>Our vision</h3><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.</p></div><div class="box"><div class="ic">🤝</div><h3>Our values</h3><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.</p></div></div>
- <h2 style="margin-top:50px">Meet the team</h2><p class="sub">Placeholder profiles, replace with real people.</p>
- <div class="ab"><div class="box" style="text-align:center"><div class="av">👩‍💻</div><b>Team Member</b><p>Founder</p></div><div class="box" style="text-align:center"><div class="av">🧑‍🎨</div><b>Team Member</b><p>Designer</p></div><div class="box" style="text-align:center"><div class="av">🧭</div><b>Team Member</b><p>Travel Editor</p></div></div>
- <p style="text-align:center;margin-top:30px"><a class="cta" href="#finder" style="display:inline-block">Plan a trip <i>→</i></a></p></div></section>
-
-<footer><div class="in"><div><div class="logo" style="color:#fff">Lanka<span>Way</span> 🌴</div><p style="max-width:300px;opacity:.8">Free trip planning for Sri Lanka, with road info and honest travel costs.</p></div>
-<div><b>Explore</b><a href="#home">Home</a><a href="#finder">Trip Finder</a><a href="#route">Route Budget</a><a href="#planner">Trip Builder</a><a href="#blog">Blog</a><a href="#about">About us</a></div>
-<div><b>Coming soon</b><a href="#blog">Travel tips</a><a href="#finder">Live road reports</a></div></div>
-<small>© 2026 LankaWay. Costs and road notes are estimates; check live conditions before travelling.</small></footer>
-
-<a id="tb" class="tb2" href="#planner" style="display:none">🧳 My trip (<b id="tn">0</b>)</a>
-<script src="data/places.js"></script>
-<script src="data/towns.js"></script>
-<script src="data/blog.js"></script>
-<script src="data/hotels.js"></script>
-<script src="data/routes.js"></script>
-<script src="js/app.js"></script>
+<script src="js/shell.js"></script>
+<script>/* old links such as index.html#route now open the right page */(function(){var h=location.hash.replace("#","");if(!h)return;var m={finder:"find-place.html",route:"route-budget.html",planner:"trip-builder.html",blog:"blog.html",about:"about.html"};if(m[h])location.replace(m[h]);else if(/^place-/.test(h))location.replace("find-place.html#"+h);else if(/^blog-/.test(h))location.replace("blog.html#"+h)})();</script>
 </body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123D35">
+<meta name="description" content="Pick several places in Sri Lanka and get one combined distance, time and cost.">
+<title>Trip Builder — LankaWay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/app-brand.css">
+</head>
+<body data-page="trip-builder" data-app="1">
+<div id="site-header"></div>
+<section class="view" id="v-planner">
+ <div class="fh"><h1>Trip Builder</h1><div>Pick several places and get one combined cost.</div></div>
+ <main class="fm"><div class="panel">
+  <div class="row"><div class="grp"><label>Starting from</label><input id="po" list="tl" value="Colombo" placeholder="Type a town" autocomplete="off"></div>
+  <div class="grp"><label>Vehicle</label><select id="pv"><option value="0">🚌 Bus</option><option value="1" selected>🚗 Car</option><option value="2">🏍️ Motorbike</option></select></div>
+  <div class="grp"><label>People</label><input type="number" id="pp" value="2" min="1" max="50"></div>
+  <div class="grp"><label>Trip type</label><select id="pr"><option value="1">Round trip (return to start)</option><option value="0">One way</option></select></div></div>
+  <div class="row"><div class="grp" style="flex-basis:100%"><label>Add a place</label><select id="pa"></select></div></div>
+  <div id="fuel-mount"></div></div>
+ <datalist id="tl"></datalist><div id="pout"></div></main></section>
+<div id="site-footer"></div>
+<script src="data/places.js"></script>
+<script src="data/towns.js"></script>
+<script src="data/blog.js"></script>
+<script src="data/hotels.js"></script>
+<script src="data/routes.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

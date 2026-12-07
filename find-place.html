@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123D35">
+<meta name="description" content="Find the best places in Sri Lanka by trip length and vehicle, with road conditions and estimated travel costs.">
+<title>Find Place — LankaWay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/app-brand.css">
+</head>
+<body data-page="find-place" data-app="1">
+<div id="site-header"></div>
+<section class="view" id="v-finder">
+ <div class="fh"><h1>Find Place</h1><div>Pick a trip length, vehicle and starting town.</div></div>
+ <main class="fm"><div class="panel">
+  <div class="row"><div class="grp" style="flex-basis:100%"><label>🔎 Search places you want to visit</label><input id="q" list="pl" placeholder="e.g. Ella, beach, safari, waterfall…" autocomplete="off"><datalist id="pl"></datalist></div></div>
+  <div class="row"><div class="grp"><label>Trip length</label><div class="chips" id="dur"></div><div id="cdw" style="display:none;margin-top:8px;color:var(--mu)">Days available: <input type="number" id="cd" min="4" max="30" value="5" style="width:90px;display:inline-block"> <small>(shows trips that fit in your days)</small></div></div><div class="grp"><label>Vehicle</label><div class="chips" id="veh"></div></div></div>
+  <div class="row"><div class="grp"><label>Starting from</label><input id="org" list="tl" value="Colombo" placeholder="Type a town" autocomplete="off"><datalist id="tl"></datalist><div class="hint" id="hint"></div></div>
+  <div class="grp"><label>Category</label><select id="typ"><option value="">All types</option></select></div>
+  <div class="grp"><label>Sort by</label><select id="srt"><option value="cost">Lowest cost</option><option value="dist">Nearest</option><option value="name">Name</option></select></div>
+  <div class="grp"><label>Trip</label><div class="chips"><button class="chip on" id="rt">Round trip</button></div></div></div>
+  <div id="fuel-mount"></div>
+ </div><div class="count" id="count"></div><div class="grid" id="grid"></div></main>
+</section>
+
+<section class="view" id="v-post"><div class="ph" id="ph"></div><article class="post" id="pb"></article></section>
+<div id="site-footer"></div>
+<script src="data/places.js"></script>
+<script src="data/towns.js"></script>
+<script src="data/blog.js"></script>
+<script src="data/hotels.js"></script>
+<script src="data/routes.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

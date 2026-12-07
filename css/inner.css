@@ -1,0 +1,9 @@
+/* Shared by About and Travel Journeys */
+h1{font-size:clamp(3rem,6vw,5.8rem);line-height:1.02;color:var(--forest);margin:18px 0}
+h3{color:var(--forest)}
+p{color:var(--muted)}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(1deg)}}
+@keyframes drift{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(22px,-18px,0) rotate(8deg)}100%{transform:translate3d(0,0,0) rotate(0)}}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(216,166,92,.28)}50%{box-shadow:0 0 0 16px rgba(216,166,92,0)}}
+@media(max-width:520px){h1{font-size:clamp(2.8rem,13vw,4.3rem)}h2{font-size:2.2rem}.section-intro{font-size:.93rem}}

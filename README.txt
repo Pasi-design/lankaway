@@ -1,7 +1,28 @@
-LankaWay - static website
+LankaWay - static website (new branded design)
 
 UPLOAD: upload everything in this folder (keep the folders) to public_html / www / htdocs. No server or database needed.
-Do NOT upload dashboard.html, update-site.html, places.txt, js/dash-core.js, js/dashboard.js or the backups folder (they are for you only).
+Do NOT upload (they are for you only): dashboard.html, update-site.html, places.txt, js/dash-core.js, js/dashboard*.js, js/route-core.js, backups/.
+
+PAGES (public)
+ index.html            Home (new design)
+ about.html            About us (new design)
+ travel-journeys.html  Travel Journeys: videos and social media (new design)
+ find-place.html       Find Place: filters, place pages (find-place.html#place-ella), hotels
+ route-budget.html     Route Budget: route choices, scenery, budget, stops on the way
+ trip-builder.html     Trip Builder: several places, one combined cost
+ blog.html             Blog list and posts (blog.html#blog-ella)
+Old links such as index.html#route or index.html#place-ella are redirected automatically.
+
+SHARED CODE (written once, used by every page)
+ js/shell.js           menu (header) and footer, menu button, scroll animations. To change a menu link or footer text, edit this one file.
+ css/brand.css         colours, fonts, buttons, header, footer (all pages)
+ css/marketing.css, css/inner.css   styles shared by Home/About/Journeys, and by About/Journeys
+ css/home.css, about.css, journeys.css   styles of one page each
+ css/style.css + css/app-brand.css       styles of the four app pages (style.css is also used by the dashboard)
+ js/app.js             all app features (one file; each page uses only its own part)
+
+Photos on Home, About and Travel Journeys are links to Unsplash (need internet). The YouTube/Facebook/TikTok links and hello@lankaway.com are placeholders: replace them in the page files.
+Fuel and fare settings now appear on Find Place, Route Budget and Trip Builder and are remembered in the visitor's browser.
 
 ADD OR UPDATE PLACES (easy way)
  1. Open places.txt in Notepad. Add one place name per line. Save.

@@ -2,12 +2,24 @@ const V=[["🚌","Bus",35],["🚗","Car",45],["🏍️","Motorbike",40]];
 const RC={good:["#16a34a","Good road"],fair:["#f59e0b","Fair – some rough patches"],rough:["#dc2626","Rough – drive carefully"]};
 P.forEach((p,i)=>{if(!p.id)p.id="p"+i});
 function pidx(h){const m=/^place-(.+)$/.exec(h||"");if(!m)return -1;let k=P.findIndex(p=>p.id===m[1]);if(k<0&&/^\d+$/.test(m[1])&&P[+m[1]])k=+m[1];return k}
-const $=id=>document.getElementById(id);let S={dur:0,veh:1,rt:true,trip:[]};try{S.trip=JSON.parse(localStorage.getItem("lw_trip")||"[]").map(x=>typeof x==="string"?P.findIndex(p=>p.id===x):x).filter(i=>Number.isInteger(i)&&i>=0&&P[i])}catch(e){}
+/* Every page loads this file, so a missing element is replaced by a harmless stand-in */
+const NOOP=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":k==="length"?0:(k==="children"||k==="options")?[]:NOOP,set:()=>true,apply:()=>NOOP,construct:()=>NOOP});
+const $=id=>document.getElementById(id)||NOOP;const PAGE=document.body.dataset.page||"";
+/* Fuel and fare settings: one panel shared by Find Place, Route Budget and Trip Builder (saved in the browser) */
+(function(){const m=document.getElementById("fuel-mount");if(!m)return;const DEF={r0:5,fp:300,kc:12,wc:8,kb:40,wb:3};
+ m.innerHTML=`<details><summary>Fuel &amp; fare settings (LKR)</summary><div class="rates"><div>🚌 Bus fare per km<input type="number" id="r0" value="5" min="0"></div><div>⛽ Fuel price per litre<input type="number" id="fp" value="300" min="0"></div></div>
+  <div class="rates"><div>🚗 Car km per litre<input type="number" id="kc" value="12" min="1"></div><div>🚗 Car wear per km<input type="number" id="wc" value="8" min="0"></div><div>🏍️ Bike km per litre<input type="number" id="kb" value="40" min="1"></div><div>🏍️ Bike wear per km<input type="number" id="wb" value="3" min="0"></div></div>
+  <div id="rtl" style="margin-top:10px;font-weight:600;color:var(--tx)"></div><div style="font-size:12px">Cost per km = fuel price ÷ km per litre + wear (tyres, service).</div></details>`;let s={};try{s=JSON.parse(localStorage.getItem("lw_fuel")||"{}")}catch(e){}
+ Object.keys(DEF).forEach(k=>{document.getElementById(k).value=s[k]!==undefined?s[k]:DEF[k]});
+ m.addEventListener("input",()=>{const o={};Object.keys(DEF).forEach(k=>o[k]=document.getElementById(k).value);try{localStorage.setItem("lw_fuel",JSON.stringify(o))}catch(e){}
+  if(PAGE==="find-place")render();else if(PAGE==="route-budget")renderRoute();else if(PAGE==="trip-builder")renderPlanner()})})();
+let S={dur:0,veh:1,rt:true,trip:[]};try{S.trip=JSON.parse(localStorage.getItem("lw_trip")||"[]").map(x=>typeof x==="string"?P.findIndex(p=>p.id===x):x).filter(i=>Number.isInteger(i)&&i>=0&&P[i])}catch(e){}
 function chips(id,items,key){$(id).innerHTML=items.map(([v,l])=>`<button class="chip ${S[key]===v?'on':''}" data-v="${v}">${l}</button>`).join("");
  $(id).onclick=e=>{const b=e.target.closest(".chip");if(!b)return;S[key]=+b.dataset.v;chips(id,items,key);render()}}
 chips("dur",[[0,"All"],[1,"1 day"],[2,"2 days"],[3,"3 days"],[9,"Custom days"]],"dur");
 chips("veh",V.map((v,i)=>[i,v[0]+" "+v[1]]),"veh");
 [...new Set(P.map(p=>p.t))].forEach(t=>$("typ").add(new Option(t,t)));
+{const q=new URLSearchParams(location.search).get("type");if(q&&PAGE==="find-place")$("typ").value=q}
 $("rt").onclick=()=>{S.rt=!S.rt;$("rt").classList.toggle("on",S.rt);$("rt").textContent=S.rt?"Round trip":"One way";render()};
 ["org","typ","srt","q","cd","r0","fp","kc","wc","kb","wb"].forEach(id=>$(id).oninput=render);
 $("org").onfocus=function(){this.dataset.v=this.value;this.value=""};$("org").onblur=function(){if(!this.value.trim())this.value=this.dataset.v||"Colombo";render()};
@@ -43,43 +55,35 @@ function placePage(i){const p=P[i],o=town("org")||TM.colombo,m=S.rt?2:1,r=RC[p.r
  <h2>Cost from ${o[0]} (${S.rt?"round trip":"one way"})</h2><div class="sc"><table class="tb"><tr><th>Vehicle</th><th>Distance</th><th>Time</th><th>Cost</th></tr>${rows}</table></div>
  <h2>Nearby hotels</h2><div id="hot"></div>
  <h2>Compare other starting towns (${V[S.veh][1]})</h2><div class="sc"><table class="tb"><tr><th>Town</th><th>Distance</th><th>Time</th><th>Cost</th></tr>${oth}</table></div>
- <p><button class="addb ${S.trip.includes(i)?"on":""}" data-add="${i}" style="max-width:260px">${S.trip.includes(i)?"✓ In my trip":"＋ Add to my trip"}</button></p><p><a class="bk" href="#finder">← Back to Trip Finder</a> <a class="bk" style="background:var(--ac2)" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.n+" Sri Lanka")}">Open in Google Maps</a></p>`;hotelLoad(i)}
+ <p><button class="addb ${S.trip.includes(i)?"on":""}" data-add="${i}" style="max-width:260px">${S.trip.includes(i)?"✓ In my trip":"＋ Add to my trip"}</button></p><p><a class="bk" href="#finder">← Back to Find Place</a> <a class="bk" style="background:var(--ac2)" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.n+" Sri Lanka")}">Open in Google Maps</a></p>`;hotelLoad(i)}
 /* blog grid is built by blogGrid() */
 function route(){
- const h=(location.hash||"#home").slice(1),post=BP().find(p=>p.id===h),pl=pidx(h);
- const v=post||pl>=0?"post":["home","finder","blog","about","planner","route"].includes(h)?h:"home";
+ const h=(location.hash||"").slice(1),post=PAGE==="blog"?BP().find(p=>p.id===h):null,pl=PAGE==="find-place"?pidx(h):-1;
+ const base={"find-place":"finder","blog":"blog","route-budget":"route","trip-builder":"planner"}[PAGE],v=post||pl>=0?"post":base;
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("show",s.id==="v-"+v));
- document.querySelectorAll("a.l").forEach(a=>a.classList.toggle("on",a.dataset.n===(pl>=0?"x":v==="post"?"blog":v)));
- if(post)postPage(post);
- if(pl>=0)placePage(pl);if(h==="finder")render();if(h==="planner")renderPlanner();if(h==="route"){loadAuto();renderRoute()}updBar();document.querySelector("nav").classList.remove("open");window.scrollTo(0,0)}
-const SL=[{"c":"Galle · Southern Coast"},{"c":"Nuwara Eliya · Tea Country"},{"c":"Sigiriya · Lion Rock"},{"c":"Ella · Nine Arches Bridge"}];
-const sd=$("slides");sd.innerHTML=SL.map((s,k)=>`<div class="sl" style="background-image:url(images/hero-${k+1}.jpg),url(images/hero-${k+1}.svg)"></div>`).join("");
-let si=0;const sls=sd.children;function sn(){[...sls].forEach((e,k)=>e.classList.toggle("on",k===si));$("cap").textContent="📍 "+SL[si].c;si=(si+1)%SL.length}sn();setInterval(sn,5500);
-$("pts").innerHTML=Array.from({length:26},()=>`<i style="left:${Math.random()*100}%;animation-duration:${8+Math.random()*10}s;animation-delay:${-Math.random()*12}s"></i>`).join("");
-addEventListener("scroll",()=>{if(scrollY<1200)sd.style.transform=`translateY(${scrollY*.25}px)`},{passive:true});
-document.querySelectorAll(".box,.step,.sec h2,.sub").forEach(e=>e.classList.add("rv"));
-const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;x.target.classList.add("in");io.unobserve(x.target)}),{threshold:.15});document.querySelectorAll(".rv").forEach(e=>io.observe(e));
-const io2=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;const e=x.target,n=+e.dataset.c;let k=0;const t=setInterval(()=>{k+=Math.max(1,n/40);if(k>=n){k=n;clearInterval(t)}e.textContent=Math.round(k)},35);io2.unobserve(e)}),{threshold:.5});document.querySelectorAll("[data-c]").forEach(e=>io2.observe(e));
-$("mb").onclick=()=>document.querySelector("nav").classList.toggle("open");addEventListener("hashchange",route);
+ if(post)postPage(post);else if(pl>=0)placePage(pl);
+ else if(PAGE==="find-place")render();else if(PAGE==="blog")blogGrid();else if(PAGE==="trip-builder")renderPlanner();else if(PAGE==="route-budget"){loadAuto();renderRoute()}
+ updBar();window.scrollTo(0,0)}
+addEventListener("hashchange",route);
 
 /* ---------- Multi-stop trip builder ---------- */
 const sv=()=>{try{localStorage.setItem("lw_trip",JSON.stringify(S.trip.map(i=>P[i].id)))}catch(e){}};
 const tg=i=>{const k=S.trip.indexOf(i);k<0?S.trip.push(i):S.trip.splice(k,1);sv()};
-function updBar(){$("tn").textContent=S.trip.length;$("tb").style.display=S.trip.length&&location.hash!=="#planner"?"flex":"none"}
-function refresh(){const h=location.hash.slice(1);if(h==="finder")render();else if(pidx(h)>=0)placePage(pidx(h));else if(h==="planner")renderPlanner();updBar()}
+function updBar(){$("tn").textContent=S.trip.length;$("tb").style.display=S.trip.length&&PAGE!=="trip-builder"?"flex":"none"}
+function refresh(){const i=PAGE==="find-place"?pidx(location.hash.slice(1)):-1;if(i>=0)placePage(i);else if(PAGE==="find-place")render();else if(PAGE==="trip-builder")renderPlanner();updBar()}
 function pOrigin(){return TM[$("po").value.trim().toLowerCase()]||TM.colombo}
 function optimize(){const o=pOrigin();let cur=[o[1],o[2]],left=[...S.trip],out=[];while(left.length){let bi=0,bd=1e9;left.forEach((i,k)=>{const d=hv(cur,PC[i]);if(d<bd){bd=d;bi=k}});const i=left.splice(bi,1)[0];out.push(i);cur=PC[i]}S.trip=out}
 function renderPlanner(){
  const o=pOrigin(),vi=+$("pv").value,ppl=Math.max(1,+$("pp").value||1),rtn=$("pr").value==="1",tr=S.trip;
  $("pa").innerHTML='<option value="">＋ Choose a place to add…</option>'+P.map((p,i)=>tr.includes(i)?"":`<option value="${i}">${p.e} ${p.n}</option>`).join("");
- if(!tr.length){$("pout").innerHTML=`<div class="panel pbox" style="text-align:center">Your trip is empty. Add places above, or press "＋ Add to trip" on any place in the <a href="#finder" style="color:var(--ac);font-weight:700">Trip Finder</a>.</div>`;return}
+ if(!tr.length){$("pout").innerHTML=`<div class="panel pbox" style="text-align:center">Your trip is empty. Add places above, or press "＋ Add to trip" on any place in <a href="find-place.html" style="color:var(--ac);font-weight:700">Find Place</a>.</div>`;return}
  const O=[o[0],[o[1],o[2]]],pts=[O,...tr.map(i=>[P[i].n,PC[i]])];if(rtn)pts.push(O);
  let tk=0,legs=[];for(let k=1;k<pts.length;k++){const d=Math.max(5,Math.round(hv(pts[k-1][1],pts[k][1])*1.38/5)*5);tk+=d;legs.push([pts[k-1][0],pts[k][0],d])}
  const sp=V[vi][2],hrs=tk/sp,base=tk*rt(vi),units=vi===0?ppl:Math.ceil(ppl/(vi===1?4:2)),total=vi===0?base*ppl:base*units;
  const days=Math.max(Math.ceil(hrs/6),tr.length),ul=vi===0?ppl+" ticket"+(ppl>1?"s":""):units+" "+(vi===1?"car":"bike")+(units>1?"s":"");
  const warn=tr.some(i=>P[i].rd==="rough")?`<p class="cmp">⚠️ One or more stops have rough roads, so allow extra time.</p>`:"";
  $("pout").innerHTML=`<div class="sum"><div><small>Total distance</small><b>${tk} km</b></div><div><small>Travel time</small><b>${hrs.toFixed(1)} h</b></div><div><small>Suggested days</small><b>${days}</b></div><div><small>Per person</small><b>${fmt(total/ppl)}</b></div><div class="big"><small>Total cost · ${ul}</small><b>${fmt(total)}</b></div></div>
- <div class="panel pbox"><h3>Your stops (${tr.length})</h3>${tr.map((i,k)=>`<div class="stop"><span class="sn">${k+1}</span><span>${P[i].e} <b>${P[i].n}</b><small> · ${P[i].days} day trip</small></span><span class="sa"><a class="pb2" href="#place-${P[i].id}" aria-label="Hotels">🏨</a><button data-act="up" data-k="${k}" aria-label="Move up">↑</button><button data-act="dn" data-k="${k}" aria-label="Move down">↓</button><button data-act="rm" data-k="${k}" aria-label="Remove">✕</button></span></div>`).join("")}
+ <div class="panel pbox"><h3>Your stops (${tr.length})</h3>${tr.map((i,k)=>`<div class="stop"><span class="sn">${k+1}</span><span>${P[i].e} <b>${P[i].n}</b><small> · ${P[i].days} day trip</small></span><span class="sa"><a class="pb2" href="find-place.html#place-${P[i].id}" aria-label="Hotels">🏨</a><button data-act="up" data-k="${k}" aria-label="Move up">↑</button><button data-act="dn" data-k="${k}" aria-label="Move down">↓</button><button data-act="rm" data-k="${k}" aria-label="Remove">✕</button></span></div>`).join("")}
  <div class="acts"><button class="pb2" data-act="opt" data-k="0">✨ Shortest order</button><button class="pb2" data-act="clr" data-k="0">🗑 Clear trip</button></div>${warn}</div>
  <div class="panel pbox"><h3>Route breakdown</h3><div class="sc"><table class="tb"><tr><th>From</th><th>To</th><th>Distance</th><th>Cost</th></tr>${legs.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]} km</td><td>${fmt(l[2]*rt(vi)*(vi===0?ppl:units))}</td></tr>`).join("")}</table></div><p class="cmp">Estimates from straight-line distance × 1.38. Bus is priced per person; car (4 seats) and bike (2 seats) per vehicle.</p></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-add],[data-act]");if(!b)return;e.preventDefault();
@@ -116,7 +120,7 @@ document.addEventListener("change",e=>{if(e.target.id!=="hr")return;HS.r=+e.targ
 /* ---------- Blog (block format written by the dashboard) ---------- */
 function BP(){return B.filter(p=>p.status!=="draft").sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
 function bd(d){const x=new Date(d);return isNaN(x)?String(d||""):x.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
-function inl(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((#[\w-]+|https?:\/\/[^)\s]+)\)/g,(m,t,u)=>`<a href="${u}"${u[0]==="#"?"":' target="_blank" rel="noopener"'} style="color:var(--ac);font-weight:700">${t}</a>`)}
+function inl(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((#[\w-]+|[\w-]+\.html(?:#[\w-]+)?|https?:\/\/[^)\s]+)\)/g,(m,t,u)=>`<a href="${u}"${/^https?:/.test(u)?' target="_blank" rel="noopener"':""} style="color:var(--ac);font-weight:700">${t}</a>`)}
 function blocks(b){return b.map(x=>{switch(x.t){case"h":return`<h2>${inl(x.x)}</h2>`;case"p":return`<p>${inl(x.x)}</p>`;
  case"img":return x.src?`<figure style="margin:22px 0"><img src="${esc(x.src)}" alt="${esc(x.cap||"")}" style="width:100%;border-radius:14px">${x.cap?`<figcaption class="cmp" style="text-align:center">${inl(x.cap)}</figcaption>`:""}</figure>`:"";
  case"list":return`<ul>${(x.items||[]).map(i=>`<li>${inl(i)}</li>`).join("")}</ul>`;
@@ -143,7 +147,7 @@ function optionsFor(A,B){const f=(x,name)=>{const p=x.n.toLowerCase(),q=name.toL
  if(!r)return[{id:"direct",direct:true,name:"Direct route (estimate)",road:"fair",unknown:true,scenic:3,mult:.8,via:[],good:"No saved road path for this pair yet.",watch:"Check the real route in Google Maps."}];
  return r.opts.map(o=>({...o,via:o.via&&rev?[...o.via].reverse():o.via}))}
 /* Saved real routes (data/routes-auto.js, loaded only on the route page) */
-function loadAuto(){if(typeof RAUTO!=="undefined"||window.__ra)return;window.__ra=1;const s=document.createElement("script");s.src="data/routes-auto.js";s.onload=()=>{if(location.hash==="#route")renderRoute()};document.head.appendChild(s)}
+function loadAuto(){if(typeof RAUTO!=="undefined"||window.__ra)return;window.__ra=1;const s=document.createElement("script");s.src="data/routes-auto.js";s.onload=()=>{if(PAGE==="route-budget")renderRoute()};document.head.appendChild(s)}
 function keysFor(e){const ks=e.k?[e.k]:[];if(e.k&&e.k[0]==="p"){let b=null,bd=5;(RAUTO.main||[]).forEach(n=>{const t=TM[n.toLowerCase()];if(t){const d=hv(e.c,[t[1],t[2]]);if(d<bd){bd=d;b="t:"+t[0]}}});if(b)ks.push(b)}return ks}
 function autoOpts(A,B){if(typeof RAUTO==="undefined"||!RAUTO.r)return[];
  for(const ka of keysFor(A))for(const kb of keysFor(B)){if(ka===kb)continue;const rev=ka>kb,L=RAUTO.r[rev?kb+"|"+ka:ka+"|"+kb];if(!L||!L.length)continue;
@@ -196,7 +200,7 @@ function renderRoute(){
  <p class="cmp">Distances and times are approximate and can be off by 10–20%. Tolls are not included. Type the real distance above to correct the budget.</p>
  <button class="stopcta" data-rt="tog">🗺️ ${RS.open?"Hide":"See"} best stops on the way (${RS.list.length} found)</button>`;
  if(RS.open){h+=`<div class="panel pbox"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><h3 style="margin:0">Best stops on: ${esc(sel.name)}</h3><label style="font-size:13px">Search width <select data-rw="1" style="width:auto">${[4,6,10,15,25].map(x=>`<option value="${x}"${x===RS.w?" selected":""}>${x} km from the road</option>`).join("")}</select></label></div><p class="cmp">In order from ${esc(A.n)}. Tick the stops you like to see the extra distance, time and cost.</p>`+
- (RS.list.length?RS.list.map((s,i)=>`<label class="sc2 ${RS.sel.has(s.n)?"on":""}"><input type="checkbox" data-rs="${i}"${RS.sel.has(s.n)?" checked":""}><div><b>${esc(s.n)}</b> <span class="tag">${esc(s.t)}</span><div class="cmp">${esc(s.note||"")}</div><div class="meta">~${s.at} km from ${esc(A.n)} · adds about ${s.dt} km · visit ${s.m>=60?(s.m/60).toFixed(s.m%60?1:0)+" h":s.m+" min"}</div></div><span class="sb">${s.id?`<a class="pb2" href="#place-${esc(s.id)}">View place</a>`:""}<a class="pb2" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.n+" Sri Lanka")}">Map</a></span></label>`).join(""):`<p class="cmp">No saved stops within ${RS.w} km of this road. Try a wider search.</p>`)+
+ (RS.list.length?RS.list.map((s,i)=>`<label class="sc2 ${RS.sel.has(s.n)?"on":""}"><input type="checkbox" data-rs="${i}"${RS.sel.has(s.n)?" checked":""}><div><b>${esc(s.n)}</b> <span class="tag">${esc(s.t)}</span><div class="cmp">${esc(s.note||"")}</div><div class="meta">~${s.at} km from ${esc(A.n)} · adds about ${s.dt} km · visit ${s.m>=60?(s.m/60).toFixed(s.m%60?1:0)+" h":s.m+" min"}</div></div><span class="sb">${s.id?`<a class="pb2" href="find-place.html#place-${esc(s.id)}">View place</a>`:""}<a class="pb2" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.n+" Sri Lanka")}">Map</a></span></label>`).join(""):`<p class="cmp">No saved stops within ${RS.w} km of this road. Try a wider search.</p>`)+
  `<div class="sum"><div><small>Stops chosen</small><b>${chosen.length}</b></div><div><small>Extra distance</small><b>+${extra} km</b></div><div><small>Total time (${V[vi][1]})</small><b>${fmtH((kmSel+extra)/spd+vmin/60)}</b><small>one way, with visits</small></div><div class="big"><small>${V[vi][0]} ${V[vi][1]} total · ${m===2?"round trip":"one way"}</small><b>${fmt(cost(kmSel+extra,vi))}</b></div></div>
  ${chosen.length?`<p><a class="bk" target="_blank" rel="noopener" href="${gm(chosen)}">Open route with my stops in Google Maps ↗</a></p>`:""}<p class="cmp">Stop locations are approximate. Check the real route in Google Maps before you go.</p></div>`}
  h+=`<div class="panel pbox"><b>Want to compare more routes?</b> <button class="pb2" data-rt="live">${lv&&lv.s==="loading"?"Checking…":"Check live map routes"}</button>${lv&&lv.s==="err"?`<p class="cmp">Could not reach the free routing server right now. Try again later.</p>`:""}${lv&&lv.s==="ok"?`<div class="ocs" style="margin-top:10px">${lv.r.map((x,i)=>`<div class="oc"><h3>Live route ${i+1}</h3><div class="os"><div><small>Distance</small><b>${x.km} km</b></div><div><small>Drive time</small><b>${fmtH(x.min/60)}</b></div><div><small>${V[vi][1]} cost</small><b>${fmt(cost(x.km,vi))}</b></div></div></div>`).join("")}</div><p class="cmp">Live data from OpenStreetMap routing. Drive times are for a car in free-flowing traffic, so hill roads usually take longer. No scenery information.</p>`:""}</div>`;
@@ -213,4 +217,4 @@ $("rout").addEventListener("click",e=>{const b=e.target.closest("[data-rt],[data
 $("rout").addEventListener("change",e=>{const t=e.target;if(t.dataset.rw){RS.w=+t.value;renderRoute()}else if(t.dataset.rs!==undefined){const s=RS.list[+t.dataset.rs];if(s){t.checked?RS.sel.add(s.n):RS.sel.delete(s.n);renderRoute()}}});
 
 /* start (kept last so every function and constant above exists) */
-blogGrid();render();route();
+route();

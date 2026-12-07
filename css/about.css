@@ -1,0 +1,69 @@
+/* About page */
+h2{color:var(--forest)}
+.section-intro{max-width:650px}
+.about-hero{position:relative;overflow:hidden;background:var(--ivory);padding:150px 0 92px;min-height:690px}
+.about-hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:65px}
+.about-hero-copy{animation:rise .8s both}
+.about-hero-copy h1 em{color:var(--green);font-style:normal}
+.about-hero-copy>p{max-width:500px;font-size:1.04rem;line-height:1.85;margin:0 0 28px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.about-hero-art{height:475px;position:relative;border-radius:34px;overflow:visible;animation:rise .9s .12s both}
+.about-hero-art>img{border-radius:34px;box-shadow:var(--shadow)}
+.art-stamp{position:absolute;top:26px;left:-26px;width:118px;height:118px;border-radius:50%;background:var(--gold);color:var(--forest);display:flex;align-items:center;justify-content:center;flex-direction:column;transform:rotate(-12deg);box-shadow:0 12px 30px #123d3525}
+.art-stamp span{font-size:2.2rem;line-height:1}
+.art-stamp small{font-size:.55rem;font-weight:900;text-transform:uppercase;text-align:center;max-width:85px}
+.art-note{position:absolute;bottom:22px;left:22px;right:22px;padding:19px 22px;border-radius:18px;background:rgba(18,61,53,.78);backdrop-filter:blur(12px);color:white}
+.art-note b{display:block;color:var(--gold);font-size:.65rem;letter-spacing:.14em;margin-bottom:6px}
+.art-note span{font:700 1.25rem Manrope}
+.hero-orbit{position:absolute;border:1px solid rgba(35,122,98,.12);border-radius:50%;pointer-events:none}
+.orbit-one{width:480px;height:480px;right:-210px;top:-170px}
+.orbit-two{width:650px;height:650px;right:-295px;top:-255px}
+.content-section{padding:105px 0}
+.manifesto-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:80px}
+.manifesto-heading h2 span,.section-heading h2 span,.team-heading h2 span{color:var(--green)}
+.manifesto-copy .lead{font:600 1.35rem/1.55 Manrope;color:var(--forest);margin:0 0 18px}
+.manifesto-copy p:not(.lead){line-height:1.9}
+.story-section{background:var(--ivory)}
+.story-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:80px;align-items:center}
+.story-image{height:480px;position:relative;border-radius:28px;overflow:hidden}
+.story-image img{transition:transform .8s}
+.story-image:hover img{transform:scale(1.05)}
+.image-label{position:absolute;left:20px;bottom:20px;background:white;border-radius:30px;padding:11px 16px;font-size:.75rem;font-weight:800;color:var(--forest)}
+.story-copy h2{max-width:520px}
+.story-copy p{line-height:1.9}
+.text-link{display:inline-flex;gap:14px;align-items:center;color:var(--forest);font-weight:800;margin-top:14px}
+.text-link span{color:var(--green);font-size:1.3rem}
+.section-heading{max-width:700px;margin-bottom:42px}
+.benefit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.benefit-card{border:1px solid var(--line);border-radius:22px;padding:25px 22px 28px;transition:.3s;background:white}
+.benefit-card:hover{transform:translateY(-8px);box-shadow:var(--shadow);border-color:transparent}
+.benefit-icon{width:50px;height:50px;border-radius:16px;background:var(--sage);display:grid;place-items:center;font-size:1.4rem;color:var(--forest);margin-bottom:26px}
+.benefit-card:nth-child(2) .benefit-icon{background:#FBF0DC}
+.benefit-card:nth-child(3) .benefit-icon{background:#E8E9F2}
+.benefit-card small{color:var(--green);font-size:.61rem;font-weight:900;letter-spacing:.1em}
+.benefit-card h3{font-size:1.12rem;margin:10px 0}
+.benefit-card p{font-size:.84rem;line-height:1.8;margin-bottom:0}
+.team-section{background:#F8F8F4}
+.team-heading{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:42px}
+.team-heading .section-intro{max-width:390px}
+.team-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px}
+.team-card{background:white;border:1px solid var(--line);border-radius:25px;padding:14px;transition:.3s}
+.team-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.team-photo{height:320px;position:relative;overflow:hidden;border-radius:17px;background:var(--sage)}
+.team-photo img{transition:transform .7s;object-position:center 35%}
+.team-card:hover .team-photo img{transform:scale(1.04)}
+.team-photo span{position:absolute;left:16px;top:16px;background:var(--gold);color:var(--forest);border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:.75rem;font-weight:900}
+.team-meta{display:flex;justify-content:space-between;align-items:center;padding:18px 8px 0}
+.team-meta h3{margin:0;font-size:1.2rem}
+.team-meta p{margin:3px 0 0;font-size:.78rem}
+.team-meta>a{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--sage);color:var(--forest);font-size:1.2rem}
+.team-bio{padding:0 8px 10px;font-size:.86rem;line-height:1.8}
+.about-cta{padding:0 0 90px;background:#F8F8F4}
+.cta-inner{background:var(--forest);border-radius:30px;padding:55px 60px;display:flex;align-items:center;justify-content:space-between;gap:30px;overflow:hidden;position:relative}
+.cta-inner:after{content:"✳";position:absolute;right:31%;top:-70px;font-size:230px;color:#ffffff0c}
+.cta-inner .eyebrow{color:#D9B779}
+.cta-inner h2{color:white;max-width:600px}
+.cta-inner p{color:#ffffffa8;margin-bottom:0}
+.cta-inner .btn{position:relative;z-index:1;flex:none}
+@media(max-width:900px){.about-hero-grid,.manifesto-grid,.story-grid{grid-template-columns:1fr;gap:40px}.about-hero{padding-top:125px}.about-hero-art{height:420px;width:100%}.manifesto-grid{gap:18px}.story-grid{gap:35px}.benefit-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.about-hero{padding:110px 0 65px}.about-hero-copy>p{font-size:.95rem}.hero-actions{display:grid;grid-template-columns:1fr 1fr}.hero-actions .btn{font-size:.78rem;padding:13px 10px}.about-hero-art{height:330px}.art-stamp{width:90px;height:90px;left:-8px;top:15px}.art-stamp span{font-size:1.7rem}.art-note{left:12px;right:12px;bottom:12px}.content-section{padding:75px 0}.manifesto-copy .lead{font-size:1.15rem}.story-image{height:310px}.benefit-grid{grid-template-columns:1fr;gap:12px}.benefit-card{padding:22px}.team-heading{display:block}.team-heading .section-intro{margin-top:14px}.team-grid{grid-template-columns:1fr;gap:16px}.team-photo{height:300px}.cta-inner{padding:35px 25px;align-items:flex-start;flex-direction:column}.cta-inner:after{right:-25px;top:20px;font-size:160px}.about-cta{padding-bottom:55px}}

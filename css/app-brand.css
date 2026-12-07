@@ -1,0 +1,26 @@
+/* LankaWay brand applied to the app pages (Find Place, Route Budget, Trip Builder, Blog and place pages).
+   Loads after style.css and brand.css. The dashboard does not load this file. */
+:root{--bg:var(--ivory);--card:#fff;--tx:var(--ink);--mu:var(--muted);--ac:var(--green);--ac2:var(--gold);--bd:var(--line)}
+body{background:var(--ivory)}
+h1,h2,h3,h4{font-family:Manrope,sans-serif;letter-spacing:-.03em;color:var(--forest)}
+.fh{position:relative;overflow:hidden;background:radial-gradient(circle at 85% 0,rgba(216,166,92,.28),transparent 42%),linear-gradient(135deg,var(--forest),#1c5a49 70%,var(--green));color:#fff;padding:64px 20px 104px}
+.fh h1{color:#fff;font-size:clamp(2.3rem,5vw,3.8rem);letter-spacing:-.055em;margin:0 0 8px}
+.fh>div{color:rgba(255,255,255,.86);max-width:620px;margin:0 auto}
+main.fm{max-width:1160px;margin-top:-62px}
+.panel,.card,.oc,.vc,.sum>div,.hc,.sc2{border-radius:var(--radius);border-color:var(--line)}
+.panel{box-shadow:var(--shadow)}.card{box-shadow:0 10px 34px rgba(18,61,53,.07)}.card:hover{box-shadow:var(--shadow)}
+.grp label,.d-lab{color:var(--green)}
+.chip{border-color:var(--line);font-weight:600}.chip:hover{border-color:var(--green)}.chip.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.tag{background:var(--sage);color:var(--forest)}.ob .tag{background:rgba(216,166,92,.25);color:#8a5a12}
+.cost b,.vc b,.os b,.sum b{color:var(--forest)}
+.lk a{border-radius:99px}.lk a.hot,.bk{background:var(--green);border-color:var(--green);border-radius:99px}
+.addb{border-color:var(--green);color:var(--green);border-radius:99px}.addb.on{background:var(--forest);border-color:var(--forest)}
+.rhead,.sum .big{background:linear-gradient(135deg,var(--forest),var(--green))}.sum .big b{color:#fff}
+.stopcta{background:var(--gold);color:var(--forest);border-radius:99px;font-family:Manrope,sans-serif}
+.tb2{background:var(--gold);color:var(--forest);font-family:Manrope,sans-serif;box-shadow:0 12px 30px rgba(18,61,53,.28)}
+.sn{background:var(--forest)}.sc2.on,.oc.on{border-color:var(--green)}.oc.best{border-color:var(--gold)}
+.seg button.on{background:var(--forest)}
+.pb2,.sa button{border-radius:99px;border-color:var(--line)}
+article.post{color:var(--ink)}.tip{background:var(--sage);border-left-color:var(--green)}
+select,input[type=number],input[list]{border-radius:14px;border-color:var(--line)}
+@media(max-width:700px){.fh{padding:48px 16px 92px}}
