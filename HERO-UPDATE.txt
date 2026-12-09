@@ -1,0 +1,6 @@
+Hero update: centered headings and descriptions, responsive photographic backgrounds. Photos are externally hosted on Unsplash; image downloads could not be verified in the editing environment. Forest green fallback is provided.
+Photo credits (Unsplash License):
+Route Budget: Tom Nicholson https://unsplash.com/photos/tjrJCBj1fs4
+Trip Builder: Gabor Redling https://unsplash.com/photos/dc6IpNdAhIg
+Find Place: sander traa https://unsplash.com/photos/bfdshIHD5Y4
+Blog: Sarmat Batagov https://unsplash.com/photos/XffcuIspsVA

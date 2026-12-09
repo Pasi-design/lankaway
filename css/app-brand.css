@@ -29,3 +29,12 @@ select,input[type=number],input[list]{border-radius:14px;border-color:var(--line
 .rhead[style*="--card"],.rhead[style*="--card"] b{color:var(--tx)}
 .ph h1{text-shadow:0 3px 18px rgba(0,0,0,.55)}
 @media(max-width:700px){.fh{min-height:230px;padding:44px 16px;gap:12px}main.fm{padding-top:28px}}
+
+/* Photographic heroes: scoped to the four public landing pages. */
+.fh[class*="fh--"]{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;text-align:center;background-color:var(--forest);background-image:linear-gradient(0deg,rgba(12,43,35,.68),rgba(12,43,35,.48)),var(--hero-photo);background-size:cover;background-position:center;min-height:clamp(300px,30vw,380px)}
+.fh[class*="fh--"] h1,.fh[class*="fh--"]>div{width:100%;max-width:760px;margin:0 auto;text-align:center;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.fh--route-budget{--hero-photo:url("https://images.unsplash.com/photo-1580635849305-4399d586ac5c?auto=format&fit=crop&w=1920&q=80")}
+.fh--trip-builder{--hero-photo:url("https://images.unsplash.com/photo-1543675281-5720cdab3e3c?auto=format&fit=crop&w=1920&q=80")}
+.fh--find-place{--hero-photo:url("https://images.unsplash.com/photo-1711797750174-c3750dd9d7c9?auto=format&fit=crop&w=1920&q=80")}
+.fh--blog{--hero-photo:url("https://images.unsplash.com/photo-1734279135156-05d4c0f1be8e?auto=format&fit=crop&w=1920&q=80")}
+@media(max-width:700px){.fh[class*="fh--"]{min-height:230px;padding:44px 16px}.fh[class*="fh--"]>div{font-size:1rem}}

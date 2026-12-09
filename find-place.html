@@ -11,12 +11,12 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/brand.css">
-<link rel="stylesheet" href="css/app-brand.css">
+<link rel="stylesheet" href="css/app-brand.css?v=2">
 </head>
 <body data-page="find-place" data-app="1">
 <div id="site-header"></div>
 <section class="view" id="v-finder">
- <div class="fh"><h1>Find Place</h1><div>Pick a trip length, vehicle and starting town.</div></div>
+ <div class="fh fh--find-place"><h1>Find Place</h1><div>Pick a trip length, vehicle and starting town.</div></div>
  <main class="fm"><div class="panel">
   <div class="row"><div class="grp" style="flex-basis:100%"><label>🔎 Search places you want to visit</label><input id="q" list="pl" placeholder="e.g. Ella, beach, safari, waterfall…" autocomplete="off"><datalist id="pl"></datalist></div></div>
   <div class="row"><div class="grp"><label>Trip length</label><div class="chips" id="dur"></div><div id="cdw" style="display:none;margin-top:8px;color:var(--mu)">Days available: <input type="number" id="cd" min="4" max="30" value="5" style="width:90px;display:inline-block"> <small>(shows trips that fit in your days)</small></div></div><div class="grp"><label>Vehicle</label><div class="chips" id="veh"></div></div></div>

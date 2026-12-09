@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>LankaWay – Update places</title><link rel="stylesheet" href="css/style.css">
+<style>.w{max-width:860px;margin:0 auto;padding:20px 16px 60px}button.go{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer;font-size:15px}button:disabled{opacity:.5}
+textarea{width:100%;min-height:200px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:14px/1.5 ui-monospace,Consolas,monospace}
+.r{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap}.r span:first-child{flex:0 0 220px;font-weight:600}.r span+span{flex:1;min-width:200px}.ok{color:#16a34a}.bad{color:#dc2626}.mu{color:var(--mu)}
+.st{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:10px 0}</style></head><body><div class="w">
+<h1>🔄 Update places</h1>
+<div class="st"><b>3 easy steps</b><br>1. Add place names to <b>places.txt</b> (one per line) and save it.<br>2. Choose that file below (or paste the names), then press <b>Update</b>. Leave this page open until it finishes.<br>3. Download the file and replace <b>data/places.js</b> in your site folder. Upload the site.</div>
+<div class="panel"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><input type="file" id="f" accept=".txt,text/plain"><span class="mu">or paste names here:</span></div>
+<textarea id="txt" placeholder="Pidurangala Rock&#10;Unawatuna Beach&#10;Ritigala | days=2 | road=rough"></textarea>
+<label style="display:block;margin:10px 0"><input type="checkbox" id="fill" checked> Also fill missing photos and hotels for places already on the site</label>
+<label style="display:block;margin:6px 0"><input type="checkbox" id="rt" checked> Also fetch real road routes for places (a new place takes about 1 minute; the first run for all places takes about 10 minutes)</label>
+<label style="display:block;margin:6px 0 10px"><input type="checkbox" id="rt2"> Also fetch town-to-town routes (slow, only needed once)</label>
+<button class="go" id="run">Update</button> <button class="go" id="dl" disabled>⬇ Download data/places.js</button> <button class="go" id="dlr" disabled>⬇ Download data/routes-auto.js</button></div>
+<div id="rprog" class="st" style="display:none"></div>
+<p class="mu" style="font-size:13px;margin:8px 0 0">After the update, download <b>both</b> files and replace them in your <b>data</b> folder. If your browser says "places.js could harm your device", the file is safe (it was made on your computer and only contains your place data). Choose Keep. Or use <a href="#" id="dl2" style="color:var(--ac);font-weight:700">download as places.txt</a>, then rename it to places.js.</p>
+<div id="sum" class="st" style="display:none"></div><div id="log" style="margin-top:10px"></div></div>
+<script src="data/places.js"></script><script src="data/towns.js"></script><script src="data/routes.js"></script><script src="data/routes-auto.js"></script><script src="js/route-core.js"></script>
+<script>
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const TY={Beach:["🏖️","#06b6d4"],Hills:["⛰️","#10b981"],Wildlife:["🐘","#ca8a04"],Nature:["🌿","#16a34a"],Culture:["🛕","#a855f7"]};
+const SV=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+const inSL=(a,b)=>a>5.8&&a<10&&b>79.4&&b<82.2;
+const hv=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const slug=s=>String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+function uid(n,self){let b=slug(n)||'place',id=b,k=2;while(P.some(p=>p!==self&&p.id===id)||['home','finder','blog','about','planner','route'].includes(id))id=b+'-'+k++;return id}
+P.forEach(p=>{if(!p.id)p.id=uid(p.n,p)});
+const same=(a,b)=>{a=a.toLowerCase().trim();b=b.toLowerCase().trim();return a===b||(a.length>=4&&b.length>=4&&(a.includes(b)||b.includes(a)))};
+function guess(t){t=t.toLowerCase();for(const[k,r]of[["Wildlife",/national park|wildlife|safari|sanctuary|elephant|leopard/],["Beach",/\b(beach|bay|coast|lagoon|surf|snorkel|island)\b/],["Hills",/mountain|\bpeak\b|\bhills?\b|plateau|tea|highland|summit/],["Nature",/forest|rainforest|waterfall|reserve|\bfalls\b|\blake\b|garden|\bcave/],["Culture",/temple|fort|palace|museum|ancient|unesco|church|mosque|kovil|vihara|dagoba|stupa|\bcity\b/]])if(r.test(t))return k;return"Culture"}
+async function J(u,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||25000);try{const r=await fetch(u,{...o,signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function ov(q){for(let a=0;a<2;a++)for(const u of SV){try{return(await J(u,{method:"POST",body:"data="+encodeURIComponent(q)},35000)).elements}catch(e){}await sleep(1500)}return null}
+async function wikiFind(name,title){let ts=[title];if(!title){try{ts=(await J("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=4&srsearch="+encodeURIComponent(name.replace(/\(.*?\)/g,"")+" Sri Lanka"))).query.search.map(x=>x.title)}catch(e){return null}}
+ let first=null;for(const t of ts){try{const w=await J("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t.replace(/ /g,"_")));if(!first)first=w;if(w.coordinates&&inSL(w.coordinates.lat,w.coordinates.lon))return w}catch(e){}}return first}
+const photoOf=w=>w&&w.thumbnail?w.thumbnail.source.replace(/\/\d+px-/,"/800px-"):"";
+async function hotels(la,lo){const el=await ov(`[out:json][timeout:30];nwr["tourism"~"hotel|guest_house|hostel|resort|motel|apartment|chalet"]["name"](around:10000,${la},${lo});out center tags 300;`);if(!el)return null;
+ const seen=new Set(),l=[];el.forEach(e=>{const a=e.lat!==undefined?e.lat:e.center&&e.center.lat,b=e.lon!==undefined?e.lon:e.center&&e.center.lon,n=e.tags.name;if(!a||!b||!n||seen.has(n.toLowerCase()))return;seen.add(n.toLowerCase());
+  l.push({n,t:e.tags.tourism,s:e.tags.stars||"",ph:e.tags.phone||e.tags["contact:phone"]||"",w:e.tags.website||e.tags["contact:website"]||"",la:+a.toFixed(4),lo:+b.toFixed(4),d:hv([la,lo],[a,b])})});
+ return l.sort((a,b)=>a.d-b.d).slice(0,80).map(({d,...h})=>h)}
+async function highlights(la,lo,nm){const el=await ov(`[out:json][timeout:25];(nwr["tourism"~"attraction|viewpoint|museum"]["name"](around:6000,${la},${lo});nwr["natural"="waterfall"]["name"](around:6000,${la},${lo}););out tags 25;`);
+ return el?[...new Set(el.map(e=>e.tags.name))].filter(n=>!same(n,nm)).slice(0,3):[]}
+function parse(t){return t.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!l.startsWith("#")).map(l=>{const[name,...r]=l.split("|").map(x=>x.trim()),o={};r.forEach(x=>{const k=x.indexOf("=");if(k>0)o[x.slice(0,k).trim().toLowerCase()]=x.slice(k+1).trim()});return{name,o}})}
+$("f").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("txt").value=r.result};r.readAsText(f)};
+try{$("txt").value=localStorage.getItem("lw_list")||""}catch(e){}
+let busy=false;
+$("run").onclick=async()=>{if(busy)return;const items=parse($("txt").value);if(!items.length)return alert("The list is empty. Choose places.txt or paste names.");
+ try{localStorage.setItem("lw_list",$("txt").value)}catch(e){}
+ busy=true;$("run").disabled=true;$("sum").style.display="none";$("log").innerHTML=items.map((x,i)=>`<div class="r"><span>${esc(x.name)}</span><span class="mu" id="l${i}">waiting…</span></div>`).join("");
+ let added=0,filled=0,failed=0;
+ for(let i=0;i<items.length;i++){const{name,o}=items[i],set=m=>$("l"+i).innerHTML=m;
+  try{const k=P.findIndex(p=>same(p.n,name));
+   if(k>=0){if(!$("fill").checked){set("✓ already on the site");continue}
+    set("filling missing details…");const p=P[k],m=[];
+    if(!p.img){const ph=photoOf(await wikiFind(p.n,o.wiki));if(ph){p.img=ph;m.push("photo")}}
+    if(!(HAUTO[p.n]&&HAUTO[p.n].length)){const h=await hotels(PC[k][0],PC[k][1]);if(h){HAUTO[p.n]=h;m.push(h.length+" hotels")}else{m.push("hotels failed (server busy, run again later)");failed++}}
+    set(m.length?"✓ "+m.join(", "):"✓ already complete");if(m.length&&!m.some(x=>x.includes("failed")))filled++;await sleep(1500);continue}
+   set("looking up…");const w=await wikiFind(name,o.wiki);let la,lo;
+   if(o.loc){[la,lo]=o.loc.split(",").map(Number)}
+   else if(w&&w.coordinates&&inSL(w.coordinates.lat,w.coordinates.lon)){la=w.coordinates.lat;lo=w.coordinates.lon}
+   else{try{const r=await J("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=lk&accept-language=en&q="+encodeURIComponent(name));if(r[0]){la=+r[0].lat;lo=+r[0].lon}}catch(e){}}
+   if(!la||!lo||!inSL(la,lo)){set(`<span class="bad">✗ location not found. Add it to the line:  ${esc(name)} | loc=7.1234,80.1234</span>`);failed++;continue}
+   set("getting highlights and hotels…");const hl=await highlights(la,lo,name),hot=await hotels(la,lo);
+   const ex=w&&w.extract?w.extract.replace(/\s*\([^)]*\)/g,""):"",ty=TY[o.type]?o.type:guess(ex+" "+(w&&w.description||"")),dm=Math.min(hv([la,lo],[6.927,79.861]),hv([la,lo],[7.291,80.633]))*1.38,ph=photoOf(w);
+   const p={id:uid(name),n:name,e:o.emoji||TY[ty][0],t:ty,days:+o.days||(dm<=110?1:dm<=230?2:3),rd:["good","fair","rough"].includes(o.road)?o.road:"fair",rn:o.note||"Check local conditions before travelling",best:o.best||(lo>81.2?"May–Sep":ty==="Hills"?"Jan–Mar":"Dec–Apr"),bg:TY[ty][1]};if(ph)p.img=ph;
+   P.push(p);PC.push([+la.toFixed(4),+lo.toFixed(4)]);PD.push([o.desc||ex.split(/(?<=\.)\s+/).slice(0,2).join(" ").slice(0,300)||"Add a short description.",hl]);if(hot)HAUTO[name]=hot;added++;
+   set(`<span class="ok">✓ added</span> · ${p.e} ${ty} · ${p.days} day · ${ph?"photo":"no photo"} · ${hot?hot.length+" hotels":'hotels failed (run again later)'}${w?"":" · <span class='bad'>no Wikipedia article, add a description in the file</span>"}`)
+  }catch(e){set('<span class="bad">✗ '+esc(e.message)+'</span>');failed++}
+  await sleep(2000)}
+ if($("rt").checked)await routesPhase();busy=false;$("run").disabled=false;$("dl").disabled=false;$("dlr").disabled=false;$("run").textContent="Update again";
+ $("sum").style.display="block";$("sum").innerHTML=`<b>Finished.</b> ${added} new place(s) added, ${filled} existing place(s) filled in, ${failed} problem(s).<br>Now click <b>Download data/places.js</b> and replace the old file in your <b>data</b> folder.${failed?"<br>For failed lines, fix them (see the message) or press Update again later.":""}<br><small>Please check each new place's road condition and best months. They are guesses unless you set them.</small>`};
+const MAIN=RAUTO.main&&RAUTO.main.length?RAUTO.main:["Colombo","Kandy","Galle","Jaffna","Anuradhapura","Trincomalee","Batticaloa","Nuwara Eliya","Badulla","Ratnapura","Matara","Negombo","Kurunegala","Dambulla","Polonnaruwa","Hambantota","Kalutara","Hatton","Bandarawela","Ella","Monaragala","Vavuniya","Kegalle","Tissamaharama"];
+RAUTO.main=MAIN;RAUTO.r=RAUTO.r||{};
+try{const s=JSON.parse(localStorage.getItem("lw_ra")||"{}");Object.keys(s).forEach(k=>{if(!RAUTO.r[k])RAUTO.r[k]=s[k]})}catch(e){}
+async function osrm(a,b){const u=`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?alternatives=3&overview=simplified&geometries=geojson&steps=true`;
+ for(let t=0;t<3;t++){try{const j=await J(u,{},30000);if(j.code==="Ok")return j.routes;if(j.code==="NoRoute")return[]}catch(e){}await sleep(2500)}return null}
+async function routesPhase(){const W={Culture:.7,Beach:1.5},ctx={attr:[...STOPS.map(s=>({la:s.la,lo:s.lo,w:W[s.t]||1})),...P.map((p,i)=>({la:PC[i][0],lo:PC[i][1],w:1.5}))],towns:TW};
+ const towns=MAIN.map(n=>TW.find(t=>t[0]===n)).filter(Boolean).map(t=>({k:"t:"+t[0],n:t[0],c:[t[1],t[2]]})),places=P.map((p,i)=>({k:"p:"+p.id,n:p.n,c:PC[i]})),seen=new Set(),pairs=[];
+ const add=(a,b)=>{if(a.k===b.k||hv(a.c,b.c)<3)return;const[x,y]=a.k<b.k?[a,b]:[b,a],key=x.k+"|"+y.k;if(RAUTO.r[key]||seen.has(key))return;seen.add(key);pairs.push({key,a:x,b:y})};
+ places.forEach(p=>{towns.forEach(t=>add(p,t));places.forEach(q=>add(p,q))});if($("rt2").checked)towns.forEach((t,i)=>towns.slice(i+1).forEach(u=>add(t,u)));
+ const box=$("rprog");box.style.display="block";if(!pairs.length){box.innerHTML="Routes: nothing new to fetch. ✓";return}
+ let done=0,fail=0;for(const p of pairs){box.innerHTML=`<b>Fetching routes:</b> ${done+fail} of ${pairs.length} · about ${Math.ceil((pairs.length-done-fail)*1.3/60)} min left · ${fail} failed<br><small>${esc(p.a.n)} → ${esc(p.b.n)}. Please keep this page open.</small>`;
+  const rs=await osrm(p.a.c,p.b.c);if(rs===null){fail++}else{RAUTO.r[p.key]=rs.map(r=>RCORE.build(r,ctx));done++}
+  if((done+fail)%20===0)try{localStorage.setItem("lw_ra",JSON.stringify(RAUTO.r))}catch(e){}
+  await sleep(1100)}
+ try{localStorage.setItem("lw_ra",JSON.stringify(RAUTO.r))}catch(e){}
+ box.innerHTML=`<b>Routes finished.</b> ${done} fetched, ${fail} failed${fail?" (the free map server was busy; press Update again later to retry only those)":""}. Now download <b>both</b> files.`}
+const dlf=nm=>{const f=a=>"[\n"+a.map(x=>JSON.stringify(x)).join(",\n")+"\n]",a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["// Generated by update-site.html. Edit places in places.txt and run update-site.html again.\nconst P="+f(P)+";\nconst PC="+f(PC)+";\nconst PD="+f(PD)+";\nconst HAUTO="+JSON.stringify(HAUTO)+";\n"],{type:"text/javascript"}));a.download=nm;a.click()};$("dl").onclick=()=>dlf("places.js");$("dlr").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["// Filled by update-site.html (real road routes between main towns and places). Do not edit by hand.\nconst RAUTO="+JSON.stringify(RAUTO)+";\n"],{type:"text/javascript"}));a.download="routes-auto.js";a.click()};$("dl2").onclick=e=>{e.preventDefault();dlf("places.txt")};
+</script></body></html>

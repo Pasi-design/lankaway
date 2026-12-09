@@ -1,0 +1,25 @@
+# LankaWay places list. One place per line. Lines starting with # are ignored.
+# Just type the place name. The tool finds location, description, photo, nearby highlights and hotels.
+# Optional extras after |  (all optional):
+#   Ritigala | days=2 | road=rough | best=Jan-Mar | type=Nature | note=Narrow forest road
+#   Hidden Beach | loc=6.0123,80.4567        (use loc= if the location is not found)
+#   Kandy | wiki=Kandy                       (use wiki= if the wrong photo/description is picked)
+# types: Culture, Hills, Nature, Beach, Wildlife      road: good, fair, rough
+
+Sigiriya Rock
+Kandy & Temple of the Tooth
+Ella & Nine Arches Bridge
+Nuwara Eliya
+Horton Plains & World's End
+Sinharaja Rainforest
+Adam's Peak (Sri Pada)
+Galle Fort
+Mirissa Beach & Whales
+Yala National Park
+Trincomalee & Nilaveli
+Arugam Bay
+
+# New places below (examples, edit or delete):
+Pidurangala Rock
+Unawatuna Beach
+Ritigala | days=2 | road=rough | type=Nature
