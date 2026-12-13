@@ -45,3 +45,6 @@ footer{background:#102F29;color:white;padding:48px 0 24px}
 .btn-gold:hover{background:#e6bd7d}
 .nav-links a.active{color:var(--green)}
 .nav-links a.active:after{content:"";display:block;height:2px;background:var(--gold);border-radius:2px;margin-top:3px}
+
+/* Extra navigation item: switch to mobile menu before links crowd. */
+@media (min-width:821px) and (max-width:1050px){.nav-wrap{height:68px}.menu-toggle{display:grid;place-items:center}.nav-links{display:none;position:absolute;top:68px;left:0;right:0;padding:15px 22px 22px;background:white;flex-direction:column;align-items:stretch;gap:0}.nav-links.open{display:flex}.nav-links a{padding:12px 3px;border-bottom:1px solid var(--line)}.nav-actions .journeys-nav{display:none}}
